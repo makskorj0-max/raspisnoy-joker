@@ -74,17 +74,35 @@ function cardStrength(c){if(c.joker)return (jokerModes[c.id]||'low')==='high'?10
 function chooseJoker(c,p){if(p===0){let m=prompt('Джокер: high — старший, low — младший','high');jokerModes[c.id]=(m||'high').toLowerCase()==='low'?'low':'high';if(!trick.length){let s=prompt('Масть для выхода джокером: ♠ ♥ ♦ ♣','♠');c.declaredSuit=suits.includes(s)?s:'♠'}}else{jokerModes[c.id]=(bids[p]-tricksWon[p]>0?'high':'low');if(!trick.length)c.declaredSuit=players[p].hand.filter(x=>!x.joker).sort((a,b)=>value(b)-value(a))[0]?.s||'♠'}}
 function playCard(i,idx){if(bidding||done||i!==turn||(mode==='bots'&&turn!==0))return;let c=players[i].hand[idx];if(!legalCards(players[i].hand).includes(c))return;if(c.joker)chooseJoker(c,i);players[i].hand.splice(idx,1);trick.push({player:i,card:c});turn=(i+1)%4;render();if(trick.length===4)setTimeout(resolveTrick,650);else if(mode==='bots'&&turn!==0)setTimeout(botTurn,550)}
 function playedCards(){return trick.map(x=>x.card)}
+function voidSuits(){
+ // Игрок не последовал масти: вероятно, этой масти у него нет.
+ const voids=[new Set(),new Set(),new Set(),new Set()];
+ if(trick.length){
+  const lead=led();
+  for(const entry of trick){
+   if(!entry.card.joker&&entry.card.s!==lead)voids[entry.player].add(lead);
+  }
+ }
+ return voids;
+}
 function unseenHigher(card,suit){
- // Оцениваем только карты, которые ещё могут находиться у соперников.
- const seen=playedCards();
- const higher=ranks.filter(r=>value({r})>value(card)).map(r=>({s:suit,r}));
- return higher.filter(x=>!players.some(p=>p.hand.some(c=>!c.joker&&c.s===x.s&&c.r===x.r))&&!seen.some(c=>!c.joker&&c.s===x.s&&c.r===x.r)).length;
+ const seen=playedCards(), higher=ranks.filter(r=>value({r})>value(card)).map(r=>({s:suit,r}));
+ return higher.filter(x=>!players[turn].hand.some(c=>!c.joker&&c.s===x.s&&c.r===x.r)&&
+  !seen.some(c=>!c.joker&&c.s===x.s&&c.r===x.r)).length;
 }
 function likelySafe(card){
  if(card.joker)return false;
  const lead=led()||card.s;
  if(card.s!==lead&&card.s!==trump)return false;
  return unseenHigher(card,card.s)===0;
+}
+function threatScore(card){
+ if(card.joker)return 2;
+ const voids=voidSuits(),lead=led()||card.s;
+ let threats=unseenHigher(card,card.s);
+ // Если соперник показал отсутствие масти, он может перебить козырем.
+ if(trump!=='none'&&card.s!==trump&&players.some((p,i)=>i!==turn&&voids[i].has(lead)&&p.hand.some(x=>!x.joker&&x.s===trump)))threats++;
+ return threats;
 }
 function botTurn(){
  if(done||bidding||turn===0)return;
@@ -97,7 +115,7 @@ function botTurn(){
  const leadStrength=x=>x.joker?(need>0?1100:-150):cardStrength(x);
  const strongest=arr=>arr.slice().sort((a,b)=>{
    const safeA=likelySafe(a)?1:0,safeB=likelySafe(b)?1:0;
-   return (leadStrength(b)+safeB*35)-(leadStrength(a)+safeA*35);
+   return (leadStrength(b)+safeB*35-threatScore(b)*12)-(leadStrength(a)+safeA*35-threatScore(a)*12);
  })[0];
  const teammateWinning=mode==='pairs'&&currentWinner>=0&&trick[currentWinner].player%2===turn%2;
  const remaining=players[turn].hand.length;
