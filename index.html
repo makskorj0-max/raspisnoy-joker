@@ -105,21 +105,32 @@ function unseenTrumps(){
  const seen=playedCards();
  return ranks.filter(r=>!players[turn].hand.some(c=>!c.joker&&c.s===trump&&c.r===r)&&!seen.some(c=>!c.joker&&c.s===trump&&c.r===r)).length;
 }
+function threatScore(card){
+ if(card.joker)return 2;
+ const lead=led()||card.s,seen=playedCards(),own=players[turn].hand;
+ const unknown=Math.max(1,36-own.length-seen.length);
+ const higher=ranks.filter(r=>value({r})>value(card))
+  .filter(r=>!own.some(x=>!x.joker&&x.s===card.s&&x.r===r)&&!seen.some(x=>!x.joker&&x.s===card.s&&x.r===r)).length;
+ const trumps=trump==='none'||card.s===trump?0:ranks.filter(r=>
+  !own.some(x=>!x.joker&&x.s===trump&&x.r===r)&&!seen.some(x=>!x.joker&&x.s===trump&&x.r===r)).length;
+ let risk=0;
+ // Считаем только игроков, которым ещё предстоит сыграть в текущей взятке.
+ for(let step=1;step<=4-trick.length;step++){
+  const i=(turn+step)%4,handSize=players[i].hand.length;
+  if(handSize<=0)continue;
+  const canHoldHigher=!voidThisRound[i].has(card.s);
+  const canCut=trumps>0&&voidThisRound[i].has(lead);
+  const higherChance=canHoldHigher?1-Math.pow(Math.max(0,1-higher/unknown),handSize):0;
+  const cutChance=canCut?1-Math.pow(Math.max(0,1-trumps/unknown),handSize):0;
+  risk+=higherChance+cutChance*(1-higherChance);
+ }
+ return risk;
+}
 function likelySafe(card){
  if(card.joker)return false;
  const lead=led()||card.s;
  if(card.s!==lead&&card.s!==trump)return false;
- if(unseenHigher(card,card.s)>0)return false;
- // A non-trump winner may still be cut by an unseen trump from a player void in the led suit.
- return card.s===trump||trump==='none'||unseenTrumps()===0;
-}
-function threatScore(card){
- if(card.joker)return 2;
- const voids=voidSuits(),lead=led()||card.s;
- let threats=unseenHigher(card,card.s);
- // Если соперник показал отсутствие масти, он может перебить козырем.
- if(trump!=='none'&&card.s!==trump&&players.some((p,i)=>i!==turn&&voids[i].has(lead)&&p.hand.some(x=>!x.joker&&x.s===trump)))threats++;
- return threats;
+ return threatScore(card)<.12;
 }
 function botTurn(){
  if(done||bidding||trick.length>=4||turn===0)return;
