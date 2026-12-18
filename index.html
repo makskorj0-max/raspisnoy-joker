@@ -37,52 +37,21 @@ button{border:0;border-radius:10px;padding:12px 16px;font-weight:bold;cursor:poi
 const names=['Вы','Бот 2','Бот 3','Бот 4'],roundsPlan=[1,2,3,4,5,6,7,8,9,9,9,9,8,7,6,5,4,3,2,1,9,9,9,9];
 let mode='bots',players=[],turn=0,trick=[],trump='♠',tricksWon=[0,0,0,0],scores=[0,0,0,0],bids=[0,0,0,0],round=0,done=false,history=[],dealer=0,setCorrect=[0,0,0,0],setHigh=[0,0,0,0],roundPoints=[0,0,0,0],jokerModes={};
 const red=s=>s==='♥'||s==='♦';function makeDeck(){let d=[];for(let s of suits)for(let r of ranks)d.push({s,r});d.push({s:'JOKER',r:'🃏',joker:true,id:1},{s:'JOKER',r:'🃏',joker:true,id:2});return d}
-function value(c){return c.joker?0:ranks.indexOf(c.r)+1}function cardHTML(c,disabled=false){return '<button class="playing-card '+(c.joker?'joker':red(c.s)?'red':'')+'" '+(disabled?'disabled':'')+'>'+(c.joker?'🃏':c.r+c.s)+'<span style="font-size:12px">'+(c.joker?'JOKER':c.s)+'</span></button>'}
-function startGame(){mode=document.getElementById('mode').value;if(round>=24){round=0;scores=[0,0,0,0];history=[];setCorrect=[0,0,0,0];setHigh=[0,0,0,0];renderHistory()}round++;let count=roundsPlan[round-1];trump=document.getElementById('trump').value;dealer=(round-1)%4;let deck=makeDeck();for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}players=Array.from({length:4},(_,i)=>({hand:deck.slice(i*count,i*count+count)}));tricksWon=[0,0,0,0];roundPoints=[0,0,0,0];trick=[];turn=(dealer+1)%4;done=false;jokerModes={};bids=[0,0,0,0];if(mode==='pairs'){for(let i=0;i<4;i++){let v=prompt(names[i]+', ваш прогноз взяток (0-'+count+')',String(estimate(players[i].hand)));bids[i]=Math.max(0,Math.min(count,parseInt(v)||0));}}else{bids[0]=+document.getElementById('bid').value;for(let i=1;i<4;i++)bids[i]=estimate(players[i].hand);}if(bids.reduce((a,b)=>a+b,0)===count){bids[dealer]=(bids[dealer]+1)%(count+1);document.getElementById('message').textContent='Заявка сдающего скорректирована: сумма не может равняться числу взяток.'}document.getElementById('start').classList.add('hidden');document.getElementById('game').classList.remove('hidden');document.getElementById('message').textContent='Раздача '+round+'/24 • '+count+' карт';document.getElementById('roundLabel').textContent='Раздача '+round+'/24 • '+count+' карт';document.getElementById('trumpLabel').textContent='Козырь: '+(trump==='none'?'без козыря':trump);render();if(mode==='bots'&&turn!==0)setTimeout(botTurn,550)}
+function value(c){return c.joker?0:ranks.indexOf(c.r)+1}function sortHand(hand){return hand.sort((a,b)=>{if(a.joker)return b.joker?0:1;if(b.joker)return -1;let si=suits.indexOf(a.s)-suits.indexOf(b.s);return si||value(b)-value(a)})}function cardHTML(c,disabled=false){return '<button class="playing-card '+(c.joker?'joker':red(c.s)?'red':'')+'" '+(disabled?'disabled':'')+'>'+(c.joker?'🃏':c.r+c.s)+'<span style="font-size:12px">'+(c.joker?'JOKER':c.s)+'</span></button>'}
+function startGame(){mode=document.getElementById('mode').value;if(round>=24){round=0;scores=[0,0,0,0];history=[];setCorrect=[0,0,0,0];setHigh=[0,0,0,0];renderHistory()}round++;let count=roundsPlan[round-1];trump=document.getElementById('trump').value;dealer=(round-1)%4;let deck=makeDeck();for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}players=Array.from({length:4},(_,i)=>({hand:sortHand(deck.slice(i*count,i*count+count))}));tricksWon=[0,0,0,0];roundPoints=[0,0,0,0];trick=[];turn=(dealer+1)%4;done=false;jokerModes={};bids=[0,0,0,0];if(mode==='pairs'){for(let i=0;i<4;i++){let v=prompt(names[i]+', ваш прогноз взяток (0-'+count+')',String(estimate(players[i].hand)));bids[i]=Math.max(0,Math.min(count,parseInt(v)||0));}}else{bids[0]=+document.getElementById('bid').value;for(let i=1;i<4;i++)bids[i]=estimate(players[i].hand);}if(bids.reduce((a,b)=>a+b,0)===count){bids[dealer]=(bids[dealer]+1)%(count+1);document.getElementById('message').textContent='Заявка сдающего скорректирована: сумма не может равняться числу взяток.'}document.getElementById('start').classList.add('hidden');document.getElementById('game').classList.remove('hidden');document.getElementById('message').textContent='Раздача '+round+'/24 • '+count+' карт';document.getElementById('roundLabel').textContent='Раздача '+round+'/24 • '+count+' карт';document.getElementById('trumpLabel').textContent='Козырь: '+(trump==='none'?'без козыря':trump);render();if(mode==='bots'&&turn!==0)setTimeout(botTurn,550)}
 function newDeal(){let count=round<24?roundsPlan[round]:1;document.getElementById('start').classList.remove('hidden');document.getElementById('game').classList.add('hidden');document.getElementById('bid').innerHTML=Array.from({length:count+1},(_,i)=>'<option>'+i+'</option>').join('');document.getElementById('bid').value='0';document.querySelector('#start h2').textContent='Раздача '+(round+1)+'/24 — '+count+' карт'}
-function estimate(hand){let n=0;for(let c of hand){if(c.joker)n+=.85;else if(c.s===trump&&c.r==='A')n++;else if(c.s===trump&&['K','Q'].includes(c.r))n+=.65;else if(c.r==='A')n+=.7;else if(c.r==='K'&&hand.filter(x=>x.s===c.s).length>1)n+=.35}return Math.max(0,Math.min(hand.length,Math.round(n)))}
-function led(){return trick.length?(trick[0].card.joker?trick[0].card.declaredSuit:trick[0].card.s):null}function legalCards(hand){if(!trick.length)return hand;let s=led(),matching=s?hand.filter(c=>!c.joker&&c.s===s):[];if(matching.length)return matching;let ts=hand.filter(c=>!c.joker&&trump!=='none'&&c.s===trump);return ts.length?ts:hand}
-function cardStrength(c){if(c.joker)return (jokerModes[c.id]||'low')==='high'?1000:-100;return (c.s===trump&&trump!=='none'?500:0)+value(c)}
-function chooseJoker(c,p){if(p===0){let m=prompt('Джокер: high — старший, low — младший','high');jokerModes[c.id]=(m||'high').toLowerCase()==='low'?'low':'high';if(!trick.length){let s=prompt('Масть для выхода джокером: ♠ ♥ ♦ ♣','♠');c.declaredSuit=suits.includes(s)?s:'♠'}}else{jokerModes[c.id]=(bids[p]-tricksWon[p]>0?'high':'low');if(!trick.length)c.declaredSuit=players[p].hand.filter(x=>!x.joker).sort((a,b)=>value(b)-value(a))[0]?.s||'♠'}}
-function playCard(i,idx){if(done||i!==turn||(mode==='bots'&&turn!==0))return;let c=players[i].hand[idx];if(!legalCards(players[i].hand).includes(c))return;if(c.joker)chooseJoker(c,i);players[i].hand.splice(idx,1);trick.push({player:i,card:c});turn=(i+1)%4;render();if(trick.length===4)setTimeout(resolveTrick,650);else if(mode==='bots'&&turn!==0)setTimeout(botTurn,550)}
-function botTurn(){
- if(done||turn===0)return;
- let p=players[turn],legal=legalCards(p.hand),target=bids[turn]-tricksWon[turn],c;
- const currentWinner=trick.length?trick[winner(trick)].player:-1;
- const partner=mode==='pairs'&&currentWinner>=0&&currentWinner%2===turn%2;
- const winning=legal.filter(x=>trick.length&&!partner&&beats(x,trick[winner(trick)].card,led()));
- const losing=legal.filter(x=>!winning.includes(x));
- const cheapest=(arr)=>arr.slice().sort((a,b)=>cardStrength(a)-cardStrength(b))[0];
- const strongest=(arr)=>arr.slice().sort((a,b)=>cardStrength(b)-cardStrength(a))[0];
- if(!trick.length){
-   let high=legal.filter(x=>x.joker||(x.s===trump&&trump!=='none')||x.r==='A');
-   let low=legal.filter(x=>!x.joker&&(x.s!==trump||trump==='none')&&x.r!=='A');
-   c=target>0?(strongest(high.length?high:legal)):(cheapest(low.length?low:legal));
- }else if(partner){
-   c=cheapest(legal.filter(x=>!x.joker).length?legal.filter(x=>!x.joker):legal);
- }else if(target>0){
-   c=winning.length?cheapest(winning):cheapest(legal);
- }else{
-   c=losing.length?cheapest(losing):cheapest(legal);
+function estimate(hand){
+ let total=0;
+ for(let card of hand){
+  if(card.joker){total+=1.05;continue}
+  let length=hand.filter(x=>!x.joker&&x.s===card.s).length;
+  if(card.r==='A')total+=card.s===trump?1.2:.95;
+  else if(card.r==='K')total+=card.s===trump?.85:(length>=2?.55:.25);
+  else if(card.r==='Q')total+=card.s===trump?.55:(length>=3?.3:.1);
+  else if(card.r==='J'&&card.s===trump)total+=.25;
  }
- if(c.joker){jokerModes[c.id]=target>0?'high':'low';if(!trick.length)c.declaredSuit=players[turn].hand.filter(x=>!x.joker).sort((a,b)=>value(b)-value(a))[0]?.s||(trump==='none'?'♠':trump);}
- p.hand.splice(p.hand.indexOf(c),1);trick.push({player:turn,card:c});turn=(turn+1)%4;render();
- if(trick.length===4)setTimeout(resolveTrick,700);else if(turn!==0)setTimeout(botTurn,550)
-}
-function beats(a,b,s){if(a.joker){let m=jokerModes[a.id]||'low',bm=b.joker?(jokerModes[b.id]||'low'):'';if(m==='high')return bm!=='high';if(b.joker&&bm==='high')return false;if(b.s===trump&&trump!=='none')return false;return b.s!==s}if(b.joker){if((jokerModes[b.id]||'low')==='high')return false;if(a.s===trump&&trump!=='none')return true;return a.s===s}if(trump!=='none'&&a.s===trump&&b.s!==trump)return true;if(trump!=='none'&&b.s===trump&&a.s!==trump)return false;if(a.s===b.s)return value(a)>value(b);return a.s===s&&b.s!==s}
-function winner(t){let w=0,s=t[0].card.joker?t[0].card.declaredSuit:t[0].card.s;for(let i=1;i<t.length;i++)if(beats(t[i].card,t[w].card,s))w=i;return w}
-function resolveTrick(){let w=winner(trick),win=trick[w].player;tricksWon[win]++;document.getElementById('message').textContent=names[win]+' взял(а) взятку!';trick=[];turn=win;render();if(players[0].hand.length===0){finish();return}if(mode==='bots'&&turn!==0)setTimeout(botTurn,650)}
-function finish(){done=true;for(let i=0;i<4;i++){let pts=tricksWon[i]===bids[i]?(bids[i]===roundsPlan[round-1]?100*tricksWon[i]:50+50*bids[i]):10*tricksWon[i];scores[i]+=pts;roundPoints[i]=pts;if(tricksWon[i]===bids[i])setCorrect[i]++;else setCorrect[i]=0;setHigh[i]=Math.max(setHigh[i],pts)}let setStart=round<=8?1:round<=12?9:round<=20?13:21,setEnd=[8,12,20,24].includes(round);if(setEnd){let length=round-setStart+1;for(let i=0;i<4;i++){if(setCorrect[i]===length)scores[i]+=setHigh[i];setCorrect[i]=0;setHigh[i]=0}}history.push({round,count:roundsPlan[round-1],trump,bids:[...bids],won:[...tricksWon],gained:[...roundPoints],scores:[...scores]});renderHistory();document.getElementById('message').textContent=round===24?(mode==='pairs'?'ТУРНИР ЗАВЕРШЁН! Команда 1+3: '+(scores[0]+scores[2])+' • Команда 2+4: '+(scores[1]+scores[3]):'ТУРНИР ЗАВЕРШЁН! Ваш результат: '+scores[0]+' очков.'):'Раздача '+round+'/24 завершена!';render();showScores()}
-function render(){
- document.getElementById('turnLabel').textContent=done?'Раздача завершена':turn===0?'Ваш ход':'Ходит '+names[turn];
- document.getElementById('seats').innerHTML=players.map((p,i)=>'<div class="seat '+(turn===i&&!done?'active':'')+'">'+(mode==='pairs'?(i%2===0?'Команда 1+3 · ':'Команда 2+4 · '):'')+names[i]+'<small>Сдающий: '+(dealer===i?'да':'нет')+' • Заявка: '+bids[i]+' • Взятки: '+tricksWon[i]+' • Карты: '+p.hand.length+'</small></div>').join('');
- document.getElementById('trick').innerHTML=Array.from({length:4},(_,i)=>{let t=trick.find(x=>x.player===i);return '<div class="played">'+names[i]+'<br>'+(t?cardHTML(t.card,true):'ожидает')+'</div>'}).join('');
- let handOwner=mode==='bots'?0:turn,activeHand=players[handOwner]?.hand||[];
- document.getElementById('hand').innerHTML=activeHand.map((c,i)=>'<button class="playing-card '+(c.joker?'joker':red(c.s)?'red':'')+'" onclick="playCard('+handOwner+','+i+')" '+(done||turn!==handOwner||!legalCards(activeHand).includes(c)?'disabled':'')+'>'+(c.joker?'🃏':c.r+c.s)+'<span style="font-size:12px">'+(c.joker?'JOKER':c.s)+'</span></button>').join('')||'Раздача закончена';
- document.querySelector('#game h3:nth-of-type(2)').textContent=mode==='pairs'?'Карты игрока '+(turn+1)+' — выберите карту для хода':'Ваши карты (видны только вам)';
-}
-function renderHistory(){let el=document.getElementById('history');if(!history.length){el.textContent='Сыгранных раздач пока нет.';return}el.innerHTML='<table class="scores"><tr><th>Раздача</th><th>Карт</th><th>Козырь</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr>'+history.map(x=>'<tr><td>'+x.round+'/24</td><td>'+x.count+'</td><td>'+x.trump+'</td>'+x.scores.map((s,i)=>'<td>'+s+' <small>('+((x.gained[i]>=0?'+':'')+x.gained[i])+')</small></td>').join('')+'</tr>').join('')+'</table>'}
-function showScores(){document.getElementById('scorePanel').classList.remove('hidden');document.getElementById('scoreTable').innerHTML=mode==='pairs'?'<h3>Команда 1 + 3: '+(scores[0]+scores[2])+' очков</h3><h3>Команда 2 + 4: '+(scores[1]+scores[3])+' очков</h3><table class="scores"><tr><th>Игрок</th><th>Заявка</th><th>Взятки</th><th>Личные очки</th></tr>'+names.map((n,i)=>'<tr><td>'+n+'</td><td>'+bids[i]+'</td><td>'+tricksWon[i]+'</td><td>'+scores[i]+'</td></tr>').join('')+'</table>':'<table class="scores"><tr><th>Игрок</th><th>Заявка</th><th>Взятки</th><th>Очки турнира</th></tr>'+names.map((n,i)=>'<tr><td>'+n+'</td><td>'+bids[i]+'</td><td>'+tricksWon[i]+'</td><td>'+scores[i]+'</td></tr>').join('')+'</table>'}
-function hideScores(){document.getElementById('scorePanel').classList.add('hidden')}function resetGame(){scores=[0,0,0,0];round=0;history=[];setCorrect=[0,0,0,0];setHigh=[0,0,0,0];hideScores();newDeal();renderHistory()}
-document.getElementById('bid').innerHTML=Array.from({length:2},(_,i)=>'<option>'+i+'</option>').join('');
-</script></body></html>
+ let trumpLength=hand.filter(x=>!x.joker&&x.s===trump).length;
+ if(trump!=='none'&&trumpLength>=4)total+=.25;
+ if(trump!=='none'&&trumpLength>=5)total+=.2;
+ return Math.max(0,Math.min(hand.length,Math.round(total)));
+}>
