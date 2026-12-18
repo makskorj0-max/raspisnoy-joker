@@ -65,7 +65,7 @@ function botTurn(){
  }else{
    c=losing.length?cheapest(losing):cheapest(legal);
  }
- if(c.joker){jokerModes[c.id]=target>0?'high':'low';if(!trick.length)c.declaredSuit=players[turn].hand.filter(x=>!x.joker).sort((a,b)=>value(b)-value(a))[0]?.s||trump==='none'?'♠':trump;}
+ if(c.joker){jokerModes[c.id]=target>0?'high':'low';if(!trick.length)c.declaredSuit=players[turn].hand.filter(x=>!x.joker).sort((a,b)=>value(b)-value(a))[0]?.s||(trump==='none'?'♠':trump);}
  p.hand.splice(p.hand.indexOf(c),1);trick.push({player:turn,card:c});turn=(turn+1)%4;render();
  if(trick.length===4)setTimeout(resolveTrick,700);else if(turn!==0)setTimeout(botTurn,550)
 }
