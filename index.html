@@ -45,31 +45,34 @@ function showBid(){let count=roundsPlan[round-1];document.getElementById('bidLab
 function submitBid(){let count=roundsPlan[round-1];bids[bidTurn]=Math.max(0,Math.min(count,+document.getElementById('bidValue').value));if(mode==='pairs'&&bidTurn<3){bidTurn++;showBid();return}if(mode==='bots'){for(let i=1;i<4;i++)bids[i]=estimate(players[i].hand)}if(bids.reduce((a,b)=>a+b,0)===count){bids[dealer]=(bids[dealer]+1)%(count+1);document.getElementById('message').textContent='Заказ сдающего изменён: сумма заявок не равна числу взяток.'}document.getElementById('bidding').classList.add('hidden');bidding=false;turn=(dealer+1)%4;document.getElementById('message').textContent='Заказы сделаны. Начинается игра!';render();if(mode==='bots'&&turn!==0)setTimeout(botTurn,550)}
 function newDeal(){let count=round<24?roundsPlan[round]:1;document.getElementById('start').classList.remove('hidden');document.getElementById('game').classList.add('hidden');document.querySelector('#start h2').textContent='Раздача '+(round+1)+'/24 — '+count+' карт'}
 function estimate(hand){
- let total=0;
- const plain=hand.filter(c=>!c.joker);
+ const plain=hand.filter(c=>!c.joker),count=hand.length;
  const lengths=Object.fromEntries(suits.map(s=>[s,plain.filter(c=>c.s===s).length]));
  const has=(s,r)=>plain.some(c=>c.s===s&&c.r===r);
- // Джокеры почти гарантируют взятку, но не всегда: младший может проиграть старшему.
- total+=hand.filter(c=>c.joker).length*.9;
+ let expected=0,variance=0;
+ // Старшие карты надёжнее в длинной масти, где меньше риск короткого выхода.
  for(const s of suits){
-  const cards=plain.filter(c=>c.s===s),len=cards.length;
+  const cards=plain.filter(c=>c.s===s),len=cards.length,isTrump=trump!=='none'&&s===trump;
   if(!len)continue;
-  const isTrump=trump!=='none'&&s===trump;
-  if(has(s,'A'))total+=isTrump?1.05:.85;
-  if(has(s,'K'))total+=has(s,'A')?.45:(len>=3?.7:len===2?.45:.2);
-  if(has(s,'Q'))total+=has(s,'A')||has(s,'K')?.35:(len>=4?.5:len===3?.3:len===2?.15:.05);
-  if(has(s,'J'))total+=has(s,'A')||has(s,'K')||has(s,'Q')?.2:(len>=5?.3:len>=3?.15:.05);
-  if(isTrump){
-   if(len>=3)total+=.2;
-   if(len>=5)total+=.35;
-   if(len>=6)total+=.25;
-  }else if(trump!=='none'&&len===0){
-   // void is only meaningful with a trump in hand; the void itself adds no trick.
-  }
+  const rankWeight={'A':.88,'K':.52,'Q':.28,'J':.14,'10':.08};
+  cards.forEach(c=>{
+   let w=rankWeight[c.r]||0;
+   if(isTrump)w*=1.22;
+   if(len>=3)w+=({A:.12,K:.14,Q:.13,J:.1}[c.r]||0);
+   if(len===1&&c.r!=='A')w*=.55;
+   if(len===2&&c.r!=='A'&&c.r!=='K')w*=.75;
+   expected+=w;
+   variance+=w*(1-w);
+  });
+  if(isTrump){expected+=Math.max(0,len-2)*.22;variance+=.12*len}
  }
- return Math.max(0,Math.min(hand.length,Math.round(total)));
-}
-function led(){return trick.length?(trick[0].card.joker?trick[0].card.declaredSuit:trick[0].card.s):null}function legalCards(hand){if(!trick.length)return hand;let s=led(),matching=s?hand.filter(c=>!c.joker&&c.s===s):[];if(matching.length)return matching;let ts=hand.filter(c=>!c.joker&&trump!=='none'&&c.s===trump);return ts.length?ts:hand}
+ const jokers=hand.filter(c=>c.joker).length;
+ expected+=jokers*.88;variance+=jokers*.18;
+ // Корректируем ожидание на неопределённость: заказ округляется консервативно.
+ const confidence=count<=2?.9:count<=5?.78:.68;
+ expected=expected*confidence+(count/4)*(1-confidence);
+ const risk=variance>.9?.18:variance>.45?.1:0;
+ return Math.max(0,Math.min(count,Math.round(expected-risk)));
+}function led(){return trick.length?(trick[0].card.joker?trick[0].card.declaredSuit:trick[0].card.s):null}function legalCards(hand){if(!trick.length)return hand;let s=led(),matching=s?hand.filter(c=>!c.joker&&c.s===s):[];if(matching.length)return matching;let ts=hand.filter(c=>!c.joker&&trump!=='none'&&c.s===trump);return ts.length?ts:hand}
 function cardStrength(c){if(c.joker)return (jokerModes[c.id]||'low')==='high'?1000:-100;return (c.s===trump&&trump!=='none'?500:0)+value(c)}
 function chooseJoker(c,p){if(p===0){let m=prompt('Джокер: high — старший, low — младший','high');jokerModes[c.id]=(m||'high').toLowerCase()==='low'?'low':'high';if(!trick.length){let s=prompt('Масть для выхода джокером: ♠ ♥ ♦ ♣','♠');c.declaredSuit=suits.includes(s)?s:'♠'}}else{jokerModes[c.id]=(bids[p]-tricksWon[p]>0?'high':'low');if(!trick.length)c.declaredSuit=players[p].hand.filter(x=>!x.joker).sort((a,b)=>value(b)-value(a))[0]?.s||'♠'}}
 function playCard(i,idx){if(bidding||done||i!==turn||(mode==='bots'&&turn!==0))return;let c=players[i].hand[idx];if(!legalCards(players[i].hand).includes(c))return;if(c.joker)chooseJoker(c,i);players[i].hand.splice(idx,1);trick.push({player:i,card:c});turn=(i+1)%4;render();if(trick.length===4)setTimeout(resolveTrick,650);else if(mode==='bots'&&turn!==0)setTimeout(botTurn,550)}
