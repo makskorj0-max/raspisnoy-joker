@@ -153,7 +153,7 @@ function botTurn(){
    c=winning.length?cheapest(winning):cheapest(legal);
  }
  // При высокой суммарной потребности соперников предпочитаем надёжную взятку, а не рискованный перебой.
- if(need>0&&opponentsUnderPressure&&winning.length&&c&&!winning.includes(c))c=cheapest(winning);
+ if(need>0&&opponentsUnderPressure&&winning.length&&c&&!winning.includes(c)&&(!protectTeammate||mustWin))c=cheapest(winning);
  if(!c)c=legal[0];
  if(c.joker){jokerModes[c.id]=need>0?'high':'low';if(!trick.length){
    let suitCards=players[turn].hand.filter(x=>!x.joker).sort((a,b)=>players[turn].hand.filter(y=>!y.joker&&y.s===b.s).length-players[turn].hand.filter(y=>!y.joker&&y.s===a.s).length||value(b)-value(a));
