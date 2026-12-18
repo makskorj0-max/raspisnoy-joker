@@ -113,6 +113,8 @@ function threatScore(card){
 function botTurn(){
  if(done||bidding||trick.length>=4||turn===0)return;
  let p=players[turn],legal=legalCards(p.hand),need=bids[turn]-tricksWon[turn],c;
+ // Назначаем режим джокера до оценки выигрышных карт: иначе неразыгранный джокер ошибочно считается младшим.
+ p.hand.filter(x=>x.joker).forEach(x=>{jokerModes[x.id]=need>0?'high':'low'});
  const currentWinner=trick.length?winner(trick):-1;
  const winning=legal.filter(x=>trick.length&&beats(x,trick[currentWinner].card,led()));
  const losing=legal.filter(x=>!winning.includes(x));
