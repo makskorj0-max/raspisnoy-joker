@@ -73,6 +73,19 @@ function led(){return trick.length?(trick[0].card.joker?trick[0].card.declaredSu
 function cardStrength(c){if(c.joker)return (jokerModes[c.id]||'low')==='high'?1000:-100;return (c.s===trump&&trump!=='none'?500:0)+value(c)}
 function chooseJoker(c,p){if(p===0){let m=prompt('Джокер: high — старший, low — младший','high');jokerModes[c.id]=(m||'high').toLowerCase()==='low'?'low':'high';if(!trick.length){let s=prompt('Масть для выхода джокером: ♠ ♥ ♦ ♣','♠');c.declaredSuit=suits.includes(s)?s:'♠'}}else{jokerModes[c.id]=(bids[p]-tricksWon[p]>0?'high':'low');if(!trick.length)c.declaredSuit=players[p].hand.filter(x=>!x.joker).sort((a,b)=>value(b)-value(a))[0]?.s||'♠'}}
 function playCard(i,idx){if(bidding||done||i!==turn||(mode==='bots'&&turn!==0))return;let c=players[i].hand[idx];if(!legalCards(players[i].hand).includes(c))return;if(c.joker)chooseJoker(c,i);players[i].hand.splice(idx,1);trick.push({player:i,card:c});turn=(i+1)%4;render();if(trick.length===4)setTimeout(resolveTrick,650);else if(mode==='bots'&&turn!==0)setTimeout(botTurn,550)}
+function playedCards(){return trick.map(x=>x.card)}
+function unseenHigher(card,suit){
+ // Оцениваем только карты, которые ещё могут находиться у соперников.
+ const seen=playedCards();
+ const higher=ranks.filter(r=>value({r})>value(card)).map(r=>({s:suit,r}));
+ return higher.filter(x=>!players.some(p=>p.hand.some(c=>!c.joker&&c.s===x.s&&c.r===x.r))&&!seen.some(c=>!c.joker&&c.s===x.s&&c.r===x.r)).length;
+}
+function likelySafe(card){
+ if(card.joker)return false;
+ const lead=led()||card.s;
+ if(card.s!==lead&&card.s!==trump)return false;
+ return unseenHigher(card,card.s)===0;
+}
 function botTurn(){
  if(done||bidding||turn===0)return;
  let p=players[turn],legal=legalCards(p.hand),need=bids[turn]-tricksWon[turn],c;
@@ -82,7 +95,10 @@ function botTurn(){
  const cheapest=arr=>arr.slice().sort((a,b)=>cardStrength(a)-cardStrength(b))[0];
  // При необходимости взять взятку джокер заранее оценивается как старший.
  const leadStrength=x=>x.joker?(need>0?1100:-150):cardStrength(x);
- const strongest=arr=>arr.slice().sort((a,b)=>leadStrength(b)-leadStrength(a))[0];
+ const strongest=arr=>arr.slice().sort((a,b)=>{
+   const safeA=likelySafe(a)?1:0,safeB=likelySafe(b)?1:0;
+   return (leadStrength(b)+safeB*35)-(leadStrength(a)+safeA*35);
+ })[0];
  const teammateWinning=mode==='pairs'&&currentWinner>=0&&trick[currentWinner].player%2===turn%2;
  const remaining=players[turn].hand.length;
  const mustWin=need>0&&need>=remaining;
