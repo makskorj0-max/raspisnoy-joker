@@ -60,6 +60,17 @@ function estimate(hand){
    if(len>=3)w+=({A:.12,K:.14,Q:.13,J:.1}[c.r]||0);
    if(len===1&&c.r!=='A')w*=.55;
    if(len===2&&c.r!=='A'&&c.r!=='K')w*=.75;
+   // Учитываем старшие карты, которые ещё могут находиться у соперников.
+   const higherLeft=ranks.filter(r=>value({r})>value(c)).filter(r=>!plain.some(x=>x.s===s&&x.r===r)).length;
+   const unknown=Math.max(1,36-count),opponentCards=3*count;
+   const noHigher=Math.pow(Math.max(0,1-higherLeft/unknown),opponentCards);
+   w*=.35+.65*noHigher;
+   // Некозырную карту могут перебить козырем при отсутствии масти выхода.
+   if(!isTrump&&trump!=='none'){
+    const unseenTrump=ranks.filter(r=>!plain.some(x=>x.s===trump&&x.r===r)).length;
+    const cutRisk=Math.min(.32,(unseenTrump/unknown)*(len===1?.65:len===2?.48:len===3?.3:.18)*opponentCards/3);
+    w*=1-cutRisk;
+   }
    expected+=w;
    variance+=w*(1-w);
   });
