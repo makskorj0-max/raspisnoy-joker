@@ -107,7 +107,11 @@ function botTurn(){
    let low=legal.filter(x=>!x.joker&&(x.s!==trump||trump==='none')&&x.r!=='A');
    c=need>0?(strongest(high.length?high:legal)):(cheapest(low.length?low:legal));
  }else if(teammateWinning){
-   c=mustWin&&winning.length?cheapest(winning):cheapest(legal.filter(x=>!x.joker).length?legal.filter(x=>!x.joker):legal);
+   // Не перебиваем партнёра дорогой картой, если его взятка помогает команде.
+   const safeFollow=legal.filter(x=>!beats(x,trick[currentWinner].card,led()));
+   const teamNeed=(bids[turn]+bids[(turn+2)%4])-(tricksWon[turn]+tricksWon[(turn+2)%4]);
+   c=(mustWin&&teamNeed>0&&winning.length)?cheapest(winning):
+     (safeFollow.length?cheapest(safeFollow):cheapest(legal));
  }else if(mustWin){
    c=winning.length?cheapest(winning):cheapest(legal);
  }else if(need<=0){
