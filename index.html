@@ -75,37 +75,33 @@ function chooseJoker(c,p){if(p===0){let m=prompt('Джокер: high — ста�
 function playCard(i,idx){if(bidding||done||i!==turn||(mode==='bots'&&turn!==0))return;let c=players[i].hand[idx];if(!legalCards(players[i].hand).includes(c))return;if(c.joker)chooseJoker(c,i);players[i].hand.splice(idx,1);trick.push({player:i,card:c});turn=(i+1)%4;render();if(trick.length===4)setTimeout(resolveTrick,650);else if(mode==='bots'&&turn!==0)setTimeout(botTurn,550)}
 function botTurn(){
  if(done||bidding||turn===0)return;
- let p=players[turn],legal=legalCards(p.hand),target=bids[turn]-tricksWon[turn],c;
+ let p=players[turn],legal=legalCards(p.hand),need=bids[turn]-tricksWon[turn],c;
  const currentWinner=trick.length?winner(trick):-1;
  const winning=legal.filter(x=>trick.length&&beats(x,trick[currentWinner].card,led()));
  const losing=legal.filter(x=>!winning.includes(x));
  const cheapest=arr=>arr.slice().sort((a,b)=>cardStrength(a)-cardStrength(b))[0];
  const strongest=arr=>arr.slice().sort((a,b)=>cardStrength(b)-cardStrength(a))[0];
  const teammateWinning=mode==='pairs'&&currentWinner>=0&&trick[currentWinner].player%2===turn%2;
- const opponentsWinning=trick.length&&!teammateWinning;
  const remaining=players[turn].hand.length;
+ const mustWin=need>0&&need>=remaining;
  if(!trick.length){
    let high=legal.filter(x=>x.joker||(x.s===trump&&trump!=='none')||x.r==='A');
    let low=legal.filter(x=>!x.joker&&(x.s!==trump||trump==='none')&&x.r!=='A');
-   c=target>0?(strongest(high.length?high:legal)):(cheapest(low.length?low:legal));
+   c=need>0?(strongest(high.length?high:legal)):(cheapest(low.length?low:legal));
  }else if(teammateWinning){
-   // Не перебиваем партнёра, если уже набираем свой заказ или можно добрать позже.
-   let mustWin=target>=remaining;
    c=mustWin&&winning.length?cheapest(winning):cheapest(legal.filter(x=>!x.joker).length?legal.filter(x=>!x.joker):legal);
- }else if(opponentsWinning){
-   c=target>0&&winning.length?cheapest(winning):cheapest(losing.length?losing:legal);
+ }else if(mustWin){
+   c=winning.length?cheapest(winning):cheapest(legal);
+ }else if(need<=0){
+   c=losing.length?cheapest(losing):cheapest(legal);
  }else{
-   // Если взятка пока наша, сохраняем сильную карту при ненужной взятке.
-   c=target>0?(winning.length?cheapest(winning):strongest(legal)):(cheapest(legal));
+   c=winning.length?cheapest(winning):cheapest(legal);
  }
  if(!c)c=legal[0];
- if(c.joker){
-   jokerModes[c.id]=target>0?'high':'low';
-   if(!trick.length){
-     let suitCards=players[turn].hand.filter(x=>!x.joker).sort((a,b)=>players[turn].hand.filter(y=>!y.joker&&y.s===b.s).length-players[turn].hand.filter(y=>!y.joker&&y.s===a.s).length||value(b)-value(a));
-     c.declaredSuit=suitCards[0]?.s||(trump==='none'?'♠':trump);
-   }
- }
+ if(c.joker){jokerModes[c.id]=need>0?'high':'low';if(!trick.length){
+   let suitCards=players[turn].hand.filter(x=>!x.joker).sort((a,b)=>players[turn].hand.filter(y=>!y.joker&&y.s===b.s).length-players[turn].hand.filter(y=>!y.joker&&y.s===a.s).length||value(b)-value(a));
+   c.declaredSuit=suitCards[0]?.s||(trump==='none'?'♠':trump);
+ }}
  p.hand.splice(p.hand.indexOf(c),1);trick.push({player:turn,card:c});turn=(turn+1)%4;render();
  if(trick.length===4)setTimeout(resolveTrick,700);else if(turn!==0)setTimeout(botTurn,550)
 }
