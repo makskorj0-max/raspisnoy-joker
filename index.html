@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10251d">
+<title>Расписной Джокер</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  color: #fff4d6;
+  background: radial-gradient(circle at center, #24533d, #10251d 75%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.game {
+  width: 100%;
+  max-width: 430px;
+  text-align: center;
+}
+.logo {
+  font-size: 64px;
+  margin-bottom: 10px;
+}
+h1 {
+  color: #f3cf75;
+  font-size: 32px;
+  margin: 10px 0;
+}
+.subtitle {
+  color: #d3c7a6;
+  margin-bottom: 35px;
+}
+.cards {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 25px 0 35px;
+}
+.card {
+  width: 65px;
+  height: 95px;
+  border-radius: 9px;
+  background: #fffaf0;
+  color: #b52e35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  box-shadow: 0 5px 12px #0006;
+  transform: rotate(-7deg);
+}
+.card:nth-child(2) {
+  color: #222;
+  transform: translateY(-12px);
+}
+.card:nth-child(3) { transform: rotate(7deg); }
+button {
+  width: 100%;
+  padding: 17px;
+  margin: 9px 0;
+  border: 0;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.primary {
+  background: linear-gradient(135deg,#f3d17e,#c89a43);
+  color: #263323;
+}
+.secondary {
+  background: #ffffff16;
+  border: 1px solid #d5bd79;
+  color: #fff4d6;
+}
+.info {
+  margin-top: 25px;
+  color: #c9c4aa;
+  font-size: 13px;
+  line-height: 1.7;
+}
+#message {
+  margin-top: 15px;
+  color: #f3d17e;
+  min-height: 25px;
+}
+</style>
+</head>
+<body>
+<div class="game">
+  <div class="logo">🃏</div>
+  <h1>РАСПИСНОЙ ДЖОКЕР</h1>
+  <div class="subtitle">Онлайн • Карточная игра • 4 игрока</div>
+
+  <div class="cards">
+    <div class="card">♥</div>
+    <div class="card">♠</div>
+    <div class="card">🃏</div>
+  </div>
+
+  <button class="primary" onclick="createRoom()">
+    СОЗДАТЬ КОМНАТУ
+  </button>
+
+  <button class="secondary" onclick="joinRoom()">
+    ПРИСОЕДИНИТЬСЯ
+  </button>
+
+  <button class="secondary" onclick="showRules()">
+    ПРАВИЛА ИГРЫ
+  </button>
+
+  <div id="message"></div>
+
+  <div class="info">
+    4 игрока за одним столом<br>
+    Команда А: игроки 1 и 3<br>
+    Команда Б: игроки 2 и 4<br>
+    34 карты + 2 джокера
+  </div>
+</div>
+
+<script>
+function createRoom() {
+  document.getElementById("message").innerText =
+    "Создание комнат подключим на следующем этапе!";
+}
+
+function joinRoom() {
+  document.getElementById("message").innerText =
+    "Подключение к комнате скоро появится!";
+}
+
+function showRules() {
+  document.getElementById("message").innerText =
+    "В игре участвуют 4 игрока, две команды и 36 карт.";
+}
+</script>
+</body>
+</html>
