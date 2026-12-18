@@ -80,7 +80,9 @@ function botTurn(){
  const winning=legal.filter(x=>trick.length&&beats(x,trick[currentWinner].card,led()));
  const losing=legal.filter(x=>!winning.includes(x));
  const cheapest=arr=>arr.slice().sort((a,b)=>cardStrength(a)-cardStrength(b))[0];
- const strongest=arr=>arr.slice().sort((a,b)=>cardStrength(b)-cardStrength(a))[0];
+ // При необходимости взять взятку джокер заранее оценивается как старший.
+ const leadStrength=x=>x.joker?(need>0?1100:-150):cardStrength(x);
+ const strongest=arr=>arr.slice().sort((a,b)=>leadStrength(b)-leadStrength(a))[0];
  const teammateWinning=mode==='pairs'&&currentWinner>=0&&trick[currentWinner].player%2===turn%2;
  const remaining=players[turn].hand.length;
  const mustWin=need>0&&need>=remaining;
