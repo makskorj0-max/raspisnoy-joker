@@ -121,7 +121,7 @@ function botTurn(){
  const leadStrength=x=>x.joker?(need>0?1100:-150):cardStrength(x);
  const strongest=arr=>arr.slice().sort((a,b)=>{
    const safeA=likelySafe(a)?1:0,safeB=likelySafe(b)?1:0;
-   return (leadStrength(b)+safeB*35-threatScore(b)*12)-(leadStrength(a)+safeA*35-threatScore(a)*12);
+   return (leadStrength(b)+safeB*(opponentsUnderPressure?55:35)-threatScore(b)*(opponentsUnderPressure?20:12))-(leadStrength(a)+safeA*(opponentsUnderPressure?55:35)-threatScore(a)*(opponentsUnderPressure?20:12));
  })[0];
  const teammate=mode==='pairs'?(turn+2)%4:-1;
  const teammateNeed=mode==='pairs'?bids[teammate]-tricksWon[teammate]:0;
