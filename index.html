@@ -136,6 +136,15 @@ function botTurn(){
    const safeA=likelySafe(a)?1:0,safeB=likelySafe(b)?1:0;
    return (leadStrength(b)+safeB*(opponentsUnderPressure?55:35)-threatScore(b)*(opponentsUnderPressure?20:12))-(leadStrength(a)+safeA*(opponentsUnderPressure?55:35)-threatScore(a)*(opponentsUnderPressure?20:12));
  })[0];
+ // Если нужно взять взятку, выбираем не просто самую дешёвую карту,
+ // а ту, у которой меньше шансов быть перебитой следующими игроками.
+ const bestWinning=arr=>arr.slice().sort((a,b)=>{
+   const safeA=likelySafe(a)?1:0,safeB=likelySafe(b)?1:0;
+   if(safeA!==safeB)return safeB-safeA;
+   const threatDiff=threatScore(a)-threatScore(b);
+   if(threatDiff)return threatDiff;
+   return leadStrength(a)-leadStrength(b);
+ })[0];
  const teammate=mode==='pairs'?(turn+2)%4:-1;
  const teammateNeed=mode==='pairs'?bids[teammate]-tricksWon[teammate]:0;
  const opponentPlayers=mode==='pairs'?[1,3].filter(i=>i!==turn):[1,2,3].filter(i=>i!==turn);
@@ -155,13 +164,13 @@ function botTurn(){
    const safeFollow=legal.filter(x=>!beats(x,trick[currentWinner].card,led()));
    c=safeFollow.length?cheapest(safeFollow):cheapest(legal);
  }else if(teammateWinning&&mustWin){
-   c=winning.length?cheapest(winning):cheapest(legal);
+   c=winning.length?bestWinning(winning):cheapest(legal);
  }else if(mustWin){
-   c=winning.length?cheapest(winning):cheapest(legal);
+   c=winning.length?bestWinning(winning):cheapest(legal);
  }else if(need<=0){
    c=losing.length?cheapest(losing):cheapest(legal);
  }else{
-   c=winning.length?cheapest(winning):cheapest(legal);
+   c=winning.length?bestWinning(winning):cheapest(legal);
  }
  // При высокой суммарной потребности соперников предпочитаем надёжную взятку, а не рискованный перебой.
  if(need>0&&opponentsUnderPressure&&winning.length&&c&&!winning.includes(c)&&(!protectTeammate||mustWin))c=cheapest(winning);
