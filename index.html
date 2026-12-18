@@ -64,26 +64,38 @@ function cardStrength(c){if(c.joker)return (jokerModes[c.id]||'low')==='high'?10
 function chooseJoker(c,p){if(p===0){let m=prompt('Джокер: high — старший, low — младший','high');jokerModes[c.id]=(m||'high').toLowerCase()==='low'?'low':'high';if(!trick.length){let s=prompt('Масть для выхода джокером: ♠ ♥ ♦ ♣','♠');c.declaredSuit=suits.includes(s)?s:'♠'}}else{jokerModes[c.id]=(bids[p]-tricksWon[p]>0?'high':'low');if(!trick.length)c.declaredSuit=players[p].hand.filter(x=>!x.joker).sort((a,b)=>value(b)-value(a))[0]?.s||'♠'}}
 function playCard(i,idx){if(bidding||done||i!==turn||(mode==='bots'&&turn!==0))return;let c=players[i].hand[idx];if(!legalCards(players[i].hand).includes(c))return;if(c.joker)chooseJoker(c,i);players[i].hand.splice(idx,1);trick.push({player:i,card:c});turn=(i+1)%4;render();if(trick.length===4)setTimeout(resolveTrick,650);else if(mode==='bots'&&turn!==0)setTimeout(botTurn,550)}
 function botTurn(){
- if(done||turn===0)return;
+ if(done||bidding||turn===0)return;
  let p=players[turn],legal=legalCards(p.hand),target=bids[turn]-tricksWon[turn],c;
- const currentWinner=trick.length?trick[winner(trick)].player:-1;
- const partner=mode==='pairs'&&currentWinner>=0&&currentWinner%2===turn%2;
- const winning=legal.filter(x=>trick.length&&!partner&&beats(x,trick[winner(trick)].card,led()));
+ const currentWinner=trick.length?winner(trick):-1;
+ const winning=legal.filter(x=>trick.length&&beats(x,trick[currentWinner].card,led()));
  const losing=legal.filter(x=>!winning.includes(x));
- const cheapest=(arr)=>arr.slice().sort((a,b)=>cardStrength(a)-cardStrength(b))[0];
- const strongest=(arr)=>arr.slice().sort((a,b)=>cardStrength(b)-cardStrength(a))[0];
+ const cheapest=arr=>arr.slice().sort((a,b)=>cardStrength(a)-cardStrength(b))[0];
+ const strongest=arr=>arr.slice().sort((a,b)=>cardStrength(b)-cardStrength(a))[0];
+ const teammateWinning=mode==='pairs'&&currentWinner>=0&&trick[currentWinner].player%2===turn%2;
+ const opponentsWinning=trick.length&&!teammateWinning;
+ const remaining=players[turn].hand.length;
  if(!trick.length){
    let high=legal.filter(x=>x.joker||(x.s===trump&&trump!=='none')||x.r==='A');
    let low=legal.filter(x=>!x.joker&&(x.s!==trump||trump==='none')&&x.r!=='A');
    c=target>0?(strongest(high.length?high:legal)):(cheapest(low.length?low:legal));
- }else if(partner){
-   c=cheapest(legal.filter(x=>!x.joker).length?legal.filter(x=>!x.joker):legal);
- }else if(target>0){
-   c=winning.length?cheapest(winning):cheapest(legal);
+ }else if(teammateWinning){
+   // Не перебиваем партнёра, если уже набираем свой заказ или можно добрать позже.
+   let mustWin=target>=remaining;
+   c=mustWin&&winning.length?cheapest(winning):cheapest(legal.filter(x=>!x.joker).length?legal.filter(x=>!x.joker):legal);
+ }else if(opponentsWinning){
+   c=target>0&&winning.length?cheapest(winning):cheapest(losing.length?losing:legal);
  }else{
-   c=losing.length?cheapest(losing):cheapest(legal);
+   // Если взятка пока наша, сохраняем сильную карту при ненужной взятке.
+   c=target>0?(winning.length?cheapest(winning):strongest(legal)):(cheapest(legal));
  }
- if(c.joker){jokerModes[c.id]=target>0?'high':'low';if(!trick.length)c.declaredSuit=players[turn].hand.filter(x=>!x.joker).sort((a,b)=>value(b)-value(a))[0]?.s||(trump==='none'?'♠':trump);}
+ if(!c)c=legal[0];
+ if(c.joker){
+   jokerModes[c.id]=target>0?'high':'low';
+   if(!trick.length){
+     let suitCards=players[turn].hand.filter(x=>!x.joker).sort((a,b)=>players[turn].hand.filter(y=>!y.joker&&y.s===b.s).length-players[turn].hand.filter(y=>!y.joker&&y.s===a.s).length||value(b)-value(a));
+     c.declaredSuit=suitCards[0]?.s||(trump==='none'?'♠':trump);
+   }
+ }
  p.hand.splice(p.hand.indexOf(c),1);trick.push({player:turn,card:c});turn=(turn+1)%4;render();
  if(trick.length===4)setTimeout(resolveTrick,700);else if(turn!==0)setTimeout(botTurn,550)
 }
@@ -102,5 +114,4 @@ function render(){
 function renderHistory(){let el=document.getElementById('history');if(!history.length){el.textContent='Сыгранных раздач пока нет.';return}el.innerHTML='<table class="scores"><tr><th>Раздача</th><th>Карт</th><th>Козырь</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr>'+history.map(x=>'<tr><td>'+x.round+'/24</td><td>'+x.count+'</td><td>'+x.trump+'</td>'+x.scores.map((s,i)=>'<td>'+s+' <small>('+((x.gained[i]>=0?'+':'')+x.gained[i])+')</small></td>').join('')+'</tr>').join('')+'</table>'}
 function showScores(){document.getElementById('scorePanel').classList.remove('hidden');document.getElementById('scoreTable').innerHTML=mode==='pairs'?'<h3>Команда 1 + 3: '+(scores[0]+scores[2])+' очков</h3><h3>Команда 2 + 4: '+(scores[1]+scores[3])+' очков</h3><table class="scores"><tr><th>Игрок</th><th>Заявка</th><th>Взятки</th><th>Личные очки</th></tr>'+names.map((n,i)=>'<tr><td>'+n+'</td><td>'+bids[i]+'</td><td>'+tricksWon[i]+'</td><td>'+scores[i]+'</td></tr>').join('')+'</table>':'<table class="scores"><tr><th>Игрок</th><th>Заявка</th><th>Взятки</th><th>Очки турнира</th></tr>'+names.map((n,i)=>'<tr><td>'+n+'</td><td>'+bids[i]+'</td><td>'+tricksWon[i]+'</td><td>'+scores[i]+'</td></tr>').join('')+'</table>'}
 function hideScores(){document.getElementById('scorePanel').classList.add('hidden')}function resetGame(){scores=[0,0,0,0];round=0;history=[];setCorrect=[0,0,0,0];setHigh=[0,0,0,0];hideScores();newDeal();renderHistory()}
-document.getElementById('bid').innerHTML=Array.from({length:2},(_,i)=>'<option>'+i+'</option>').join('');
 </script></body></html>
