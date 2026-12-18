@@ -123,19 +123,26 @@ function botTurn(){
    const safeA=likelySafe(a)?1:0,safeB=likelySafe(b)?1:0;
    return (leadStrength(b)+safeB*35-threatScore(b)*12)-(leadStrength(a)+safeA*35-threatScore(a)*12);
  })[0];
- const teammateWinning=mode==='pairs'&&currentWinner>=0&&trick[currentWinner].player%2===turn%2;
+ const teammate=mode==='pairs'?(turn+2)%4:-1;
+ const teammateNeed=mode==='pairs'?bids[teammate]-tricksWon[teammate]:0;
+ const opponentPlayers=mode==='pairs'?[1,3].filter(i=>i!==turn):[1,2,3].filter(i=>i!==turn);
+ const opponentsNeed=opponentPlayers.reduce((sum,i)=>sum+Math.max(0,bids[i]-tricksWon[i]),0);
  const remaining=players[turn].hand.length;
+ const teammateWinning=mode==='pairs'&&currentWinner>=0&&trick[currentWinner].player===teammate;
+ // Личная заявка важнее суммы команды: не отбираем взятку у партнёра, которому она ещё нужна.
+ const protectTeammate=teammateWinning&&teammateNeed>0;
  const mustWin=need>0&&need>=remaining;
+ const opponentsUnderPressure=opponentsNeed>=remaining;
  if(!trick.length){
    let high=legal.filter(x=>x.joker||(x.s===trump&&trump!=='none')||x.r==='A');
    let low=legal.filter(x=>!x.joker&&(x.s!==trump||trump==='none')&&x.r!=='A');
    c=need>0?(strongest(high.length?high:legal)):(cheapest(low.length?low:legal));
- }else if(teammateWinning){
-   // Не перебиваем партнёра дорогой картой, если его взятка помогает команде.
+ }else if(protectTeammate&&!mustWin){
+   // Партнёр ещё не выполнил личную заявку — сохраняем его взятку, если сами не обязаны брать.
    const safeFollow=legal.filter(x=>!beats(x,trick[currentWinner].card,led()));
-   const teamNeed=(bids[turn]+bids[(turn+2)%4])-(tricksWon[turn]+tricksWon[(turn+2)%4]);
-   c=(mustWin&&teamNeed>0&&winning.length)?cheapest(winning):
-     (safeFollow.length?cheapest(safeFollow):cheapest(legal));
+   c=safeFollow.length?cheapest(safeFollow):cheapest(legal);
+ }else if(teammateWinning&&mustWin){
+   c=winning.length?cheapest(winning):cheapest(legal);
  }else if(mustWin){
    c=winning.length?cheapest(winning):cheapest(legal);
  }else if(need<=0){
@@ -143,6 +150,8 @@ function botTurn(){
  }else{
    c=winning.length?cheapest(winning):cheapest(legal);
  }
+ // При высокой суммарной потребности соперников предпочитаем надёжную взятку, а не рискованный перебой.
+ if(need>0&&opponentsUnderPressure&&winning.length&&c&&!winning.includes(c))c=cheapest(winning);
  if(!c)c=legal[0];
  if(c.joker){jokerModes[c.id]=need>0?'high':'low';if(!trick.length){
    let suitCards=players[turn].hand.filter(x=>!x.joker).sort((a,b)=>players[turn].hand.filter(y=>!y.joker&&y.s===b.s).length-players[turn].hand.filter(y=>!y.joker&&y.s===a.s).length||value(b)-value(a));
