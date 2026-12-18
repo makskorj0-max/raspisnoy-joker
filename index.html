@@ -1,147 +1,58 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10251d">
-<title>Расписной Джокер</title>
+<title>Расписной Джокер — офлайн</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
-  color: #fff4d6;
-  background: radial-gradient(circle at center, #24533d, #10251d 75%);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-}
-.game {
-  width: 100%;
-  max-width: 430px;
-  text-align: center;
-}
-.logo {
-  font-size: 64px;
-  margin-bottom: 10px;
-}
-h1 {
-  color: #f3cf75;
-  font-size: 32px;
-  margin: 10px 0;
-}
-.subtitle {
-  color: #d3c7a6;
-  margin-bottom: 35px;
-}
-.cards {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin: 25px 0 35px;
-}
-.card {
-  width: 65px;
-  height: 95px;
-  border-radius: 9px;
-  background: #fffaf0;
-  color: #b52e35;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 38px;
-  box-shadow: 0 5px 12px #0006;
-  transform: rotate(-7deg);
-}
-.card:nth-child(2) {
-  color: #222;
-  transform: translateY(-12px);
-}
-.card:nth-child(3) { transform: rotate(7deg); }
-button {
-  width: 100%;
-  padding: 17px;
-  margin: 9px 0;
-  border: 0;
-  border-radius: 12px;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
-}
-.primary {
-  background: linear-gradient(135deg,#f3d17e,#c89a43);
-  color: #263323;
-}
-.secondary {
-  background: #ffffff16;
-  border: 1px solid #d5bd79;
-  color: #fff4d6;
-}
-.info {
-  margin-top: 25px;
-  color: #c9c4aa;
-  font-size: 13px;
-  line-height: 1.7;
-}
-#message {
-  margin-top: 15px;
-  color: #f3d17e;
-  min-height: 25px;
-}
+:root{--gold:#f3cf75;--cream:#fff4d6;--green:#10251d;--felt:#17432f}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle,#286044,#10251d 80%);color:var(--cream);font-family:Arial,sans-serif;padding:16px}
+.wrap{max-width:900px;margin:auto}.panel{background:#07181099;border:1px solid #d5bd7955;border-radius:16px;padding:18px;margin:12px 0}
+header{text-align:center}h1{color:var(--gold);margin:8px;font-size:clamp(24px,5vw,36px)}.muted{color:#c9c4aa;font-size:14px}
+button{border:0;border-radius:10px;padding:12px 16px;font-weight:bold;cursor:pointer;background:linear-gradient(135deg,#f3d17e,#c89a43);color:#263323;margin:4px}button.secondary{background:#ffffff16;border:1px solid #d5bd79;color:var(--cream)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}.seat{padding:10px;border-radius:10px;background:#ffffff10;min-width:120px;text-align:center}.seat.active{outline:2px solid var(--gold)}.seat small{display:block;color:#c9c4aa;margin-top:5px}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;min-height:110px}.playing-card{width:55px;height:80px;background:#fffaf0;color:#171717;border-radius:8px;border:1px solid #ddd;box-shadow:0 3px 8px #0005;font-size:21px;font-weight:bold;display:flex;flex-direction:column;justify-content:space-between;padding:6px;cursor:pointer}.playing-card.red{color:#bd2635}.playing-card.joker{color:#6b3db5;font-size:15px}.playing-card:disabled{opacity:.45}.table-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:500px;margin:12px auto}.played{height:95px;display:flex;justify-content:center;align-items:center;background:#ffffff0b;border-radius:10px;font-size:13px;text-align:center}.played .playing-card{cursor:default}.message{color:var(--gold);min-height:24px;text-align:center}.hidden{display:none!important}.scores{width:100%;border-collapse:collapse}.scores td,.scores th{padding:8px;border-bottom:1px solid #ffffff20;text-align:center}.scores th{color:var(--gold)}.notice{font-size:13px;line-height:1.6;color:#c9c4aa}
 </style>
 </head>
-<body>
-<div class="game">
-  <div class="logo">🃏</div>
-  <h1>РАСПИСНОЙ ДЖОКЕР</h1>
-  <div class="subtitle">Онлайн • Карточная игра • 4 игрока</div>
-
-  <div class="cards">
-    <div class="card">♥</div>
-    <div class="card">♠</div>
-    <div class="card">🃏</div>
-  </div>
-
-  <button class="primary" onclick="createRoom()">
-    СОЗДАТЬ КОМНАТУ
-  </button>
-
-  <button class="secondary" onclick="joinRoom()">
-    ПРИСОЕДИНИТЬСЯ
-  </button>
-
-  <button class="secondary" onclick="showRules()">
-    ПРАВИЛА ИГРЫ
-  </button>
-
-  <div id="message"></div>
-
-  <div class="info">
-    4 игрока за одним столом<br>
-    Команда А: игроки 1 и 3<br>
-    Команда Б: игроки 2 и 4<br>
-    34 карты + 2 джокера
-  </div>
-</div>
-
+<body><main class="wrap">
+<header><div style="font-size:42px">🃏</div><h1>РАСПИСНОЙ ДЖОКЕР</h1><div class="muted">Офлайн-режим • Вы против 3 ботов • 36 карт</div></header>
+<section class="panel" id="start">
+<h2>Игра с ботами</h2><p>Каждый получает 9 карт. Выберите козырь и сделайте прогноз — сколько взяток возьмёте. Боты прогнозируют автоматически.</p>
+<div class="row"><label>Козырь: <select id="trump"><option value="♠">♠ Пики</option><option value="♥">♥ Червы</option><option value="♦">♦ Бубны</option><option value="♣">♣ Трефы</option><option value="none">Без козыря</option></select></label>
+<label>Ваш прогноз: <select id="bid"></select></label><button onclick="startGame()">Начать раздачу</button></div>
+<p class="notice">Правила прототипа: ходите любой картой; остальные по возможности обязаны ходить в масть. Старшая карта масти или козырь выигрывает взятку. Джокер — сильнейшая карта, если сыгран первым; иначе считается козырным тузом. За точный прогноз +10 + число взяток, за ошибку −10 за каждую недостающую/лишнюю взятку.</p>
+</section>
+<section class="panel hidden" id="game">
+<div class="row" id="seats"></div>
+<h3 style="text-align:center">Карты на столе</h3><div class="table-cards" id="trick"></div>
+<div class="message" id="message"></div>
+<h3>Ваши карты — выберите карту для хода</h3><div class="cards" id="hand"></div>
+<div class="row"><button class="secondary" onclick="newDeal()">Новая раздача</button><button class="secondary" onclick="showScores()">Таблица очков</button></div>
+</section>
+<section class="panel hidden" id="scorePanel"><h2>Очки</h2><div id="scoreTable"></div><button onclick="hideScores()">Назад к игре</button><button onclick="resetGame()">Сбросить игру</button></section>
+</main>
 <script>
-function createRoom() {
-  document.getElementById("message").innerText =
-    "Создание комнат подключим на следующем этапе!";
-}
-
-function joinRoom() {
-  document.getElementById("message").innerText =
-    "Подключение к комнате скоро появится!";
-}
-
-function showRules() {
-  document.getElementById("message").innerText =
-    "В игре участвуют 4 игрока, две команды и 36 карт.";
-}
-</script>
-</body>
-</html>
+const suits=['♠','♥','♦','♣'], ranks=['6','7','8','9','10','J','Q','K','A'];
+const names=['Вы','Бот 2','Бот 3','Бот 4'];
+let players=[],turn=0,trick=[],leadSuit=null,trump='♠',tricksWon=[0,0,0,0],scores=[0,0,0,0],bids=[0,0,0,0],round=0,done=false;
+const red=s=>s==='♥'||s==='♦';
+function makeDeck(){let d=[];for(let s of suits)for(let r of ranks)d.push({s,r});d.push({s:'JOKER',r:'🃏',joker:true},{s:'JOKER',r:'🃏',joker:true});return d}
+function value(c){if(c.joker)return 20;return ranks.indexOf(c.r)+1}
+function label(c){return c.joker?'🃏 Джокер':c.r+c.s}
+function cardHTML(c,disabled=false){return '<button class="playing-card '+(c.joker?'joker':red(c.s)?'red':'')+'" '+(disabled?'disabled':'')+'>'+ (c.joker?'🃏':c.r+c.s) +'<span style="font-size:12px">'+(c.joker?'JOKER':c.s)+'</span></button>'}
+function startGame(){trump=document.getElementById('trump').value;bids[0]=+document.getElementById('bid').value;let deck=makeDeck().sort(()=>Math.random()-.5);players=Array.from({length:4},(_,i)=>({hand:deck.slice(i*9,i*9+9)}));tricksWon=[0,0,0,0];trick=[];turn=0;done=false;round++;for(let i=1;i<4;i++){let strength=players[i].hand.reduce((a,c)=>a+(c.joker?3:c.s===trump?2:value(c)>7?1:0),0);bids[i]=Math.max(0,Math.min(9,Math.round(strength/3.5)))}document.getElementById('start').classList.add('hidden');document.getElementById('game').classList.remove('hidden');render();if(turn!==0)botTurn()}
+function newDeal(){document.getElementById('start').classList.remove('hidden');document.getElementById('game').classList.add('hidden');document.getElementById('bid').value='2';}
+function legalCards(hand){if(!trick.length)return hand;let s=trick[0].card.s;if(s==='JOKER')return hand;let matching=hand.filter(c=>c.s===s);return matching.length?matching:hand}
+function playCard(i,idx){if(done||turn!==0)return;let legal=legalCards(players[i].hand);let c=legal[idx];let actual=players[i].hand.indexOf(c);players[i].hand.splice(actual,1);trick.push({player:i,card:c});turn=(i+1)%4;render();if(trick.length===4)setTimeout(resolveTrick,650);else if(turn!==0)setTimeout(botTurn,550)}
+function botTurn(){if(done||turn===0)return;let p=players[turn],legal=legalCards(p.hand),c; if(trick.length){let current=winner(trick),canWin=legal.filter(x=>beats(x,trick[current].card,trick[0].card.s));c=canWin.length?canWin.sort((a,b)=>value(a)-value(b))[0]:legal.sort((a,b)=>value(a)-value(b))[0]}else c=legal.sort((a,b)=>value(b)-value(a))[0];p.hand.splice(p.hand.indexOf(c),1);trick.push({player:turn,card:c});turn=(turn+1)%4;render();if(trick.length===4)setTimeout(resolveTrick,700);else if(turn!==0)setTimeout(botTurn,550)}
+function beats(a,b,led){if(a.joker)return !b.joker;if(b.joker)return false;if(a.s===trump&&b.s!==trump)return true;if(b.s===trump&&a.s!==trump)return false;if(a.s===b.s)return value(a)>value(b);return a.s===led&&b.s!==led}
+function winner(t){let w=0,led=t[0].card.s;for(let i=1;i<t.length;i++)if(beats(t[i].card,t[w].card,led))w=i;return w}
+function resolveTrick(){let w=winner(trick),win=trick[w].player;tricksWon[win]++;document.getElementById('message').textContent=names[win]+' взял(а) взятку!';trick=[];turn=win;render();if(players[0].hand.length===0){finish();return}if(turn!==0)setTimeout(botTurn,650)}
+function finish(){done=true;for(let i=0;i<4;i++)scores[i]+=tricksWon[i]===bids[i]?10+tricksWon[i]:-10*Math.abs(tricksWon[i]-bids[i]);document.getElementById('message').textContent='Раздача завершена! Ваш результат: '+scores[0]+' очков.';render();showScores()}
+function render(){document.getElementById('seats').innerHTML=players.map((p,i)=>'<div class="seat '+(turn===i&&!done?'active':'')+'">'+names[i]+'<small>Прогноз: '+bids[i]+' • Взятки: '+tricksWon[i]+' • Карт: '+p.hand.length+'</small></div>').join('');document.getElementById('trick').innerHTML=Array.from({length:4},(_,i)=>{let t=trick.find(x=>x.player===i);return '<div class="played">'+names[i]+'<br>'+(t?cardHTML(t.card,true):'ожидает')+'</div>'}).join('');document.getElementById('hand').innerHTML=players[0]?.hand.map((c,i)=>'<button class="playing-card '+(c.joker?'joker':red(c.s)?'red':'')+'" onclick="playCard(0,'+i+')" '+(turn!==0||done||!legalCards(players[0].hand).includes(c)?'disabled':'')+'>'+ (c.joker?'🃏':c.r+c.s)+'<span style="font-size:12px">'+(c.joker?'JOKER':c.s)+'</span></button>').join('')||'Раздача закончена';}
+function showScores(){document.getElementById('scorePanel').classList.remove('hidden');document.getElementById('scoreTable').innerHTML='<table class="scores"><tr><th>Игрок</th><th>Прогноз</th><th>Взятки</th><th>Очки</th></tr>'+names.map((n,i)=>'<tr><td>'+n+'</td><td>'+bids[i]+'</td><td>'+tricksWon[i]+'</td><td>'+scores[i]+'</td></tr>').join('')+'</table>'}
+function hideScores(){document.getElementById('scorePanel').classList.add('hidden')}
+function resetGame(){scores=[0,0,0,0];round=0;hideScores();newDeal()}
+document.getElementById('bid').innerHTML=Array.from({length:10},(_,i)=>'<option>'+i+'</option>').join('');
+</script></body></html>
