@@ -46,17 +46,27 @@ function submitBid(){let count=roundsPlan[round-1];bids[bidTurn]=Math.max(0,Math
 function newDeal(){let count=round<24?roundsPlan[round]:1;document.getElementById('start').classList.remove('hidden');document.getElementById('game').classList.add('hidden');document.querySelector('#start h2').textContent='Раздача '+(round+1)+'/24 — '+count+' карт'}
 function estimate(hand){
  let total=0;
- for(let card of hand){
-  if(card.joker){total+=1.05;continue}
-  let length=hand.filter(x=>!x.joker&&x.s===card.s).length;
-  if(card.r==='A')total+=card.s===trump?1.2:.95;
-  else if(card.r==='K')total+=card.s===trump?.85:(length>=2?.55:.25);
-  else if(card.r==='Q')total+=card.s===trump?.55:(length>=3?.3:.1);
-  else if(card.r==='J'&&card.s===trump)total+=.25;
+ const plain=hand.filter(c=>!c.joker);
+ const lengths=Object.fromEntries(suits.map(s=>[s,plain.filter(c=>c.s===s).length]));
+ const has=(s,r)=>plain.some(c=>c.s===s&&c.r===r);
+ // Джокеры почти гарантируют взятку, но не всегда: младший может проиграть старшему.
+ total+=hand.filter(c=>c.joker).length*.9;
+ for(const s of suits){
+  const cards=plain.filter(c=>c.s===s),len=cards.length;
+  if(!len)continue;
+  const isTrump=trump!=='none'&&s===trump;
+  if(has(s,'A'))total+=isTrump?1.05:.85;
+  if(has(s,'K'))total+=has(s,'A')?.45:(len>=3?.7:len===2?.45:.2);
+  if(has(s,'Q'))total+=has(s,'A')||has(s,'K')?.35:(len>=4?.5:len===3?.3:len===2?.15:.05);
+  if(has(s,'J'))total+=has(s,'A')||has(s,'K')||has(s,'Q')?.2:(len>=5?.3:len>=3?.15:.05);
+  if(isTrump){
+   if(len>=3)total+=.2;
+   if(len>=5)total+=.35;
+   if(len>=6)total+=.25;
+  }else if(trump!=='none'&&len===0){
+   // void is only meaningful with a trump in hand; the void itself adds no trick.
+  }
  }
- let trumpLength=hand.filter(x=>!x.joker&&x.s===trump).length;
- if(trump!=='none'&&trumpLength>=4)total+=.25;
- if(trump!=='none'&&trumpLength>=5)total+=.2;
  return Math.max(0,Math.min(hand.length,Math.round(total)));
 }
 function led(){return trick.length?(trick[0].card.joker?trick[0].card.declaredSuit:trick[0].card.s):null}function legalCards(hand){if(!trick.length)return hand;let s=led(),matching=s?hand.filter(c=>!c.joker&&c.s===s):[];if(matching.length)return matching;let ts=hand.filter(c=>!c.joker&&trump!=='none'&&c.s===trump);return ts.length?ts:hand}
