@@ -93,11 +93,18 @@ function unseenHigher(card,suit){
  return higher.filter(x=>!players[turn].hand.some(c=>!c.joker&&c.s===x.s&&c.r===x.r)&&
   !seen.some(c=>!c.joker&&c.s===x.s&&c.r===x.r)).length;
 }
+function unseenTrumps(){
+ if(trump==='none')return 0;
+ const seen=playedCards();
+ return ranks.filter(r=>!players[turn].hand.some(c=>!c.joker&&c.s===trump&&c.r===r)&&!seen.some(c=>!c.joker&&c.s===trump&&c.r===r)).length;
+}
 function likelySafe(card){
  if(card.joker)return false;
  const lead=led()||card.s;
  if(card.s!==lead&&card.s!==trump)return false;
- return unseenHigher(card,card.s)===0;
+ if(unseenHigher(card,card.s)>0)return false;
+ // A non-trump winner may still be cut by an unseen trump from a player void in the led suit.
+ return card.s===trump||trump==='none'||unseenTrumps()===0;
 }
 function threatScore(card){
  if(card.joker)return 2;
