@@ -262,6 +262,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 @keyframes active-seat-glow{0%,100%{box-shadow:0 0 0 2px #c8e2ff44,0 0 12px #83bfff44,0 0 24px #4b9ce522}50%{box-shadow:0 0 0 3px #c8e2ff77,0 0 18px #83bfff77,0 0 32px #4b9ce544}}
 @media(prefers-reduced-motion:reduce){#seats .seat.active{animation:none}}
 @media(max-width:600px){#seats .seat.active:after{margin-top:5px;font-size:9px}}
+
+/* Анимация подсчёта очков после раздачи */
+.score-result{font-weight:800;font-variant-numeric:tabular-nums;border-radius:7px;transition:background .35s,color .35s}
+.score-result.bid-made{color:#ffe29a;background:#e6b94a18;text-shadow:0 0 12px #f4cf7055}
+.score-result.bid-missed{color:#ffb0b8;background:#d94b5b18;text-shadow:0 0 10px #d94b5b33}
+.score-counter{display:inline-block;min-width:2ch}
+.score-counter.counting{animation:score-count-pop .45s ease-out}
+.score-team-total{display:inline-block;font-variant-numeric:tabular-nums;color:#e5eef9}
+@keyframes score-count-pop{0%{transform:scale(.88);opacity:.55}65%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.score-counter.counting{animation:none}}
 </style>
 </head>
 <body><main class="wrap">
@@ -555,6 +565,7 @@ function seriesBounds(r){
  return {start:21,end:24};
 }
 function finish(){
+ const previousScores=[...scores];
  done=true;
  const seriesBonus=[0,0,0,0];
  for(let i=0;i<4;i++){
@@ -575,7 +586,7 @@ function finish(){
  renderHistory();
  if(round===24){recordCareerTournament();playSound("win");}
  document.getElementById('message').textContent=round===24?(mode==='pairs'?'ТУРНИР ЗАВЕРШЁН! Команда 1+3: '+(scores[0]+scores[2])+' • Команда 2+4: '+(scores[1]+scores[3])+(scores[0]+scores[2]===scores[1]+scores[3]?' • НИЧЬЯ':scores[0]+scores[2]>scores[1]+scores[3]?' • ПОБЕДА КОМАНДЫ 1+3':' • ПОБЕДА КОМАНДЫ 2+4'):'ТУРНИР ЗАВЕРШЁН! Ваш результат: '+scores[0]+' очков.'):'Раздача '+round+'/24 завершена!';
- render();if(round===24)renderTournamentSummary();showScores()
+ render();if(round===24)renderTournamentSummary();showScores(previousScores)
 }
 function render(){
  document.getElementById('turnLabel').textContent=done?'Раздача завершена':turn===0?'Ваш ход':'Ходит '+names[turn];
@@ -675,7 +686,32 @@ function newTournament(){
  discardSavedGame();round=0;scores=[0,0,0,0];history=[];setCorrect=[0,0,0,0];setHigh=[0,0,0,0];careerRecorded=false;done=false;
  document.getElementById('tournamentSummary').classList.add('hidden');hideScores();renderHistory();document.getElementById('start').classList.remove('hidden');document.getElementById('game').classList.add('hidden');document.querySelector('#start h2').textContent='Режим игры';
 }
-function showScores(){document.getElementById('scorePanel').classList.remove('hidden');renderStats();document.getElementById('scoreTable').innerHTML=mode==='pairs'?'<h3>Команда 1 + 3: '+(scores[0]+scores[2])+' очков</h3><h3>Команда 2 + 4: '+(scores[1]+scores[3])+' очков</h3><table class="scores"><tr><th>Игрок</th><th>Заявка</th><th>Взятки</th><th>Личные очки</th></tr>'+names.map((n,i)=>'<tr><td>'+n+'</td><td>'+bids[i]+'</td><td>'+tricksWon[i]+'</td><td>'+scores[i]+'</td></tr>').join('')+'</table>':'<table class="scores"><tr><th>Игрок</th><th>Заявка</th><th>Взятки</th><th>Очки турнира</th></tr>'+names.map((n,i)=>'<tr><td>'+n+'</td><td>'+bids[i]+'</td><td>'+tricksWon[i]+'</td><td>'+scores[i]+'</td></tr>').join('')+'</table>'}
+function showScores(previousScores=scores){
+ const before=previousScores||scores;
+ document.getElementById('scorePanel').classList.remove('hidden');renderStats();
+ const counter=(from,to,extra='')=>'<span class="score-counter '+extra+'" data-from="'+from+'" data-to="'+to+'">'+to+'</span>';
+ const playerRows=names.map((n,i)=>{
+  const made=tricksWon[i]===bids[i],cls=made?'bid-made':'bid-missed';
+  return '<tr class="'+cls+'"><td>'+n+'</td><td>'+bids[i]+'</td><td>'+tricksWon[i]+'</td><td class="score-result '+cls+'">'+counter(before[i]||0,scores[i])+'</td></tr>';
+ }).join('');
+ const teamTotal=(a,b)=>counter((before[a]||0)+(before[b]||0),scores[a]+scores[b],'score-team-total');
+ document.getElementById('scoreTable').innerHTML=mode==='pairs'?'<h3>Команда 1 + 3: '+teamTotal(0,2)+' очков</h3><h3>Команда 2 + 4: '+teamTotal(1,3)+' очков</h3><table class="scores"><tr><th>Игрок</th><th>Заявка</th><th>Взятки</th><th>Личные очки</th></tr>'+playerRows+'</table>':'<table class="scores"><tr><th>Игрок</th><th>Заявка</th><th>Взятки</th><th>Очки турнира</th></tr>'+playerRows+'</table>';
+ animateScoreCounters(document.getElementById('scoreTable'));
+}
+function animateScoreCounters(root){
+ if(!root)return;
+ const counters=root.querySelectorAll('.score-counter'),duration=1250;
+ counters.forEach((el,index)=>{
+  const from=Number(el.dataset.from)||0,to=Number(el.dataset.to)||0,start=performance.now()+index*100;
+  el.classList.add('counting');
+  function tick(now){
+   const progress=Math.min(1,Math.max(0,(now-start)/duration)),eased=1-Math.pow(1-progress,3);
+   el.textContent=Math.round(from+(to-from)*eased);
+   if(progress<1)requestAnimationFrame(tick);else el.textContent=to;
+  }
+  requestAnimationFrame(tick);
+ });
+}
 function hideScores(){document.getElementById('scorePanel').classList.add('hidden')}function resetGame(){discardSavedGame();scores=[0,0,0,0];round=0;history=[];setCorrect=[0,0,0,0];setHigh=[0,0,0,0];hideScores();newDeal();renderHistory()}
 refreshResumeBox();
 </script></body></html>
