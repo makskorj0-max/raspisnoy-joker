@@ -306,7 +306,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
  <p class="notice">Подсказка: оценивайте не только силу карт, но и длину мастей, наличие козырей и джокеров. Ваша задача — не просто брать сильные карты, а выполнить именно свой заказ.</p>
 </div>
 </section>
-<section class="panel hidden" id="game"><div class="statusbar"><span id="roundLabel">Раздача 1/24</span><span id="trumpLabel">Козырь: ♠</span><span id="turnLabel">Ваш ход</span><button class="secondary pause-launch" id="pauseButton" onclick="pauseGame()">Ⅱ Пауза</button></div><div class="felt">
+<section class="panel hidden" id="game"><div class="statusbar"><span id="roundLabel">Раздача 1/24</span><span id="trumpLabel">Козырь: ♠</span><span id="turnLabel">Ваш ход</span><button class="secondary pause-launch" id="liveScoreButton" onclick="showScores()">Текущий счёт</button><button class="secondary pause-launch" id="pauseButton" onclick="pauseGame()">Ⅱ Пауза</button></div><div class="felt">
 <div class="row" id="seats"></div>
 <div class="row trick-heading"><h3 style="text-align:center;margin:0">Карты на столе</h3><button class="secondary last-trick-button" id="lastTrickButton" onclick="toggleLastTrick()" disabled>Последняя взятка</button></div><div class="last-trick-panel hidden" id="lastTrickPanel"><div class="last-trick-title">Четыре карты последней взятки</div><div class="last-trick-cards" id="lastTrickCards"></div><button class="secondary" onclick="toggleLastTrick(false)">Закрыть</button></div><div class="table-cards" id="trick"></div>
 <div class="message" id="message"></div>
@@ -725,6 +725,7 @@ function newTournament(){
  discardSavedGame();round=0;scores=[0,0,0,0];history=[];setCorrect=[0,0,0,0];setHigh=[0,0,0,0];careerRecorded=false;done=false;
  document.getElementById('tournamentSummary').classList.add('hidden');hideScores();renderHistory();document.getElementById('start').classList.remove('hidden');document.getElementById('game').classList.add('hidden');document.querySelector('#start h2').textContent='Режим игры';
 }
+function hideScores(){document.getElementById('scorePanel').classList.add('hidden')}
 function showScores(previousScores=scores){
  const before=previousScores||scores;
  document.getElementById('scorePanel').classList.remove('hidden');renderStats();
