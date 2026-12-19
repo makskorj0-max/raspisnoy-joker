@@ -565,7 +565,7 @@ function render(){
 }
 function toggleLastTrick(show){
  const panel=document.getElementById('lastTrickPanel');if(!panel)return;
- const open=show===undefined?panel.classList.contains('hidden'):!show;
+ const open=show===undefined?panel.classList.contains('hidden'):show;
  if(open){
   if(lastTrick.length!==4)return;
   const cards=document.getElementById('lastTrickCards');
