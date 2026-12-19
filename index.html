@@ -93,6 +93,16 @@ select{background:#10291e;color:var(--cream);border:1px solid #d5bd7977;border-r
 .final-actions{margin-top:14px}
 @keyframes final-sparkle{0%,100%{opacity:.35;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(18deg)}}
 @media(prefers-reduced-motion:reduce){.tournament-summary:before,.tournament-summary:after{animation:none}}
+
+/* Встроенная памятка по правилам */
+.rules-launch{margin-top:10px}
+.rules-panel{border:1px solid #d5bd7966;background:linear-gradient(145deg,#102c20,#091a12);border-radius:14px;padding:14px;margin-top:12px}
+.rules-panel h3{margin:8px 0;color:#f6d889}
+.rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rule-card{padding:12px;border:1px solid #ffffff1b;border-radius:11px;background:#ffffff09;line-height:1.55;font-size:13px;color:#e8dfc5}
+.rule-card strong{display:block;color:#f6d889;font-size:14px;margin-bottom:4px}
+.rules-note{padding:10px 12px;border-left:3px solid #d5ad59;background:#f3cf7510;border-radius:0 8px 8px 0;font-size:13px;line-height:1.55;color:#e8dfc5}
+@media(max-width:520px){.rules-grid{grid-template-columns:1fr}.rules-panel{padding:10px}}
 </style>
 </head>
 <body><main class="wrap">
@@ -102,6 +112,22 @@ select{background:#10291e;color:var(--cream);border:1px solid #d5bd7977;border-r
 <div class="row"><label>Козырь: <select id="trump"><option value="♠">♠ Пики</option><option value="♥">♥ Червы</option><option value="♦">♦ Бубны</option><option value="♣">♣ Трефы</option><option value="none">Без козыря</option></select></label>
 <button onclick="startGame()">Раздать карты</button></div>
 <p class="notice">Правила: следуйте масти, если можете; если нет — играйте козырь при наличии. Джокер можно сыграть как старший или младший; при выходе им выберите масть. Точный прогноз: 50 очков за каждую взятку + 50 бонуса (если взяли все — 100 за взятку). Ошибка: 10 очков за каждую фактически взятую взятку. Бонус серии — лучший результат блока при точных прогнозах во всех его раздачах.</p>
+<div class="row rules-launch"><button class="secondary" id="rulesToggle" onclick="toggleRules()">📖 Как играть — правила и подсказки</button></div>
+<div class="rules-panel hidden" id="rulesPanel">
+ <h3>Цель игры</h3><p class="notice">Заказывайте, сколько взяток сможете взять, а затем старайтесь выполнить свой прогноз. Побеждает игрок с наибольшим количеством очков. В парном режиме очки складываются у игроков 1+3 и 2+4.</p>
+ <div class="rules-grid">
+  <div class="rule-card"><strong>1. Раздача и сдающий</strong>В каждом турнире 24 раздачи: сначала от 1 до 8 карт, затем четыре раза по 9, потом от 8 до 1 и ещё четыре раза по 9. Сдающий меняется по кругу.</div>
+  <div class="rule-card"><strong>2. Заказ взяток</strong>После раздачи каждый игрок объявляет, сколько взяток планирует взять. В режиме против ботов они заказывают автоматически. В парном режиме игроки заказывают по очереди.</div>
+  <div class="rule-card"><strong>3. Как ходить</strong>Первый игрок кладёт любую карту. Остальные обязаны положить карту той же масти, если она есть. Если масти нет — можно сыграть козырь; если нет и козыря, подходит любая карта.</div>
+  <div class="rule-card"><strong>4. Козырь</strong>Козырная карта бьёт обычную карту. Если козырей несколько, выигрывает старший. Можно выбрать «Без козыря» перед раздачей.</div>
+  <div class="rule-card"><strong>5. Джокеры</strong>Джокер можно сыграть старшим или младшим. Старший джокер побеждает остальные карты; младший проигрывает обычным картам и старшему джокеру. Если выходите джокером, укажите масть выхода.</div>
+  <div class="rule-card"><strong>6. Кто забирает взятку</strong>Взятку забирает старшая карта масти выхода, если не сыгран козырь. При наличии козыря побеждает старший козырь. Победитель начинает следующую взятку.</div>
+  <div class="rule-card"><strong>7. Начисление очков</strong>Точный заказ: 50 очков плюс 50 за каждую заказанную взятку. Если заказали и взяли все взятки раздачи — 100 очков за каждую. При ошибке начисляется 10 очков за каждую фактически взятую взятку.</div>
+  <div class="rule-card"><strong>8. Бонус серии</strong>Если игрок точно выполняет заказ во всех раздачах блока, ему добавляется лучший результат одной раздачи этого блока. Блоки: 1–8, 9–12, 13–20 и 21–24.</div>
+ </div>
+ <p class="rules-note"><strong>Важно:</strong> если сумма всех заказов совпала с числом взяток в раздаче, заказ сдающего автоматически изменяется на следующее значение по кругу.</p>
+ <p class="notice">Подсказка: оценивайте не только силу карт, но и длину мастей, наличие козырей и джокеров. Ваша задача — не просто брать сильные карты, а выполнить именно свой заказ.</p>
+</div>
 </section>
 <section class="panel hidden" id="game"><div class="statusbar"><span id="roundLabel">Раздача 1/24</span><span id="trumpLabel">Козырь: ♠</span><span id="turnLabel">Ваш ход</span></div><div class="felt">
 <div class="row" id="seats"></div>
@@ -122,6 +148,14 @@ function loadCareerStats(){try{const saved=JSON.parse(localStorage.getItem('rjCa
 let careerStats=loadCareerStats(),careerRecorded=false;
 const red=s=>s==='♥'||s==='♦';function makeDeck(){let d=[];for(let s of suits)for(let r of ranks)d.push({s,r});d.push({s:'JOKER',r:'🃏',joker:true,id:1},{s:'JOKER',r:'🃏',joker:true,id:2});return d}
 function value(c){return c.joker?0:ranks.indexOf(c.r)+1}function sortHand(hand){return hand.sort((a,b)=>{if(a.joker)return b.joker?0:1;if(b.joker)return -1;let si=suits.indexOf(a.s)-suits.indexOf(b.s);return si||value(b)-value(a)})}function cardHTML(c,disabled=false){return '<button class="playing-card '+(c.joker?'joker':red(c.s)?'red':'')+'" '+(disabled?'disabled':'')+'>'+(c.joker?'🃏':c.r+c.s)+'<span style="font-size:12px">'+(c.joker?'JOKER':c.s)+'</span></button>'}
+function toggleRules(){
+ const panel=document.getElementById('rulesPanel'),button=document.getElementById('rulesToggle');
+ if(!panel||!button)return;
+ const opening=panel.classList.contains('hidden');
+ panel.classList.toggle('hidden',!opening);
+ button.setAttribute('aria-expanded',String(opening));
+ button.textContent=opening?'✕ Скрыть правила':'📖 Как играть — правила и подсказки';
+}
 function startGame(){document.getElementById('scorePanel').classList.add('hidden');document.getElementById('tournamentSummary').classList.add('hidden');mode=document.getElementById('mode').value;if(round>=24){round=0;scores=[0,0,0,0];history=[];setCorrect=[0,0,0,0];setHigh=[0,0,0,0];careerRecorded=false;renderHistory()}round++;let count=roundsPlan[round-1];trump=document.getElementById('trump').value;dealer=(round-1)%4;let deck=makeDeck();for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}players=Array.from({length:4},(_,i)=>({hand:sortHand(deck.slice(i*count,i*count+count))}));tricksWon=[0,0,0,0];roundPoints=[0,0,0,0];trick=[];turn=0;done=false;jokerModes={};playedThisRound=[];voidThisRound=[new Set(),new Set(),new Set(),new Set()];bids=[0,0,0,0];bidTurn=mode==='pairs'?(dealer+1)%4:0;bidCount=0;bidding=true;document.getElementById('start').classList.add('hidden');document.getElementById('game').classList.remove('hidden');document.getElementById('message').textContent='Карты розданы. Закажите взятки.';document.getElementById('roundLabel').textContent='Раздача '+round+'/24 • '+count+' карт';document.getElementById('trumpLabel').textContent='Козырь: '+(trump==='none'?'без козыря':trump);document.getElementById('bidding').classList.remove('hidden');document.getElementById('hand').innerHTML='';showBid();render()}
 let bidTurn=0,bidCount=0,bidding=false,playedThisRound=[],voidThisRound=[new Set(),new Set(),new Set(),new Set()];
 function showBid(){let count=roundsPlan[round-1];document.getElementById('bidLabel').textContent=(mode==='pairs'?names[bidTurn]+', заказ взяток: ':'Ваш заказ взяток: ');document.getElementById('bidValue').innerHTML=Array.from({length:count+1},(_,i)=>'<option>'+i+'</option>').join('');document.getElementById('bidValue').value=estimate(players[bidTurn].hand);document.getElementById('hand').innerHTML=players[bidTurn].hand.map(c=>cardHTML(c,true)).join('');document.getElementById('turnLabel').textContent='Заказ взяток'}
