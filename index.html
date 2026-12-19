@@ -345,7 +345,7 @@ let names=['Вы','Бот 2','Бот 3','Бот 4'];
 const roundsPlan=[1,2,3,4,5,6,7,8,9,9,9,9,8,7,6,5,4,3,2,1,9,9,9,9];
 let mode='bots',players=[],turn=0,trick=[],trump='♠',paused=false,gameTimers=[],turnClockInterval=null,clockPlayer=-1,turnDeadline=0,timerRemainingMs=15000,tricksWon=[0,0,0,0],scores=[0,0,0,0],bids=[0,0,0,0],round=0,done=false,history=[],dealer=0,setCorrect=[0,0,0,0],setHigh=[0,0,0,0],roundPoints=[0,0,0,0],jokerModes={};
 function emptyCareerStats(){return {tournaments:0,players:Array.from({length:4},()=>({deals:0,correct:0,bestRound:0,wins:0,bestTournament:0})),archive:[]}}
-function loadCareerStats(){try{const saved=JSON.parse(localStorage.getItem('rjCareerStats')||'null');if(saved&&Array.isArray(saved.players)&&saved.players.length===4){if(!Array.isArray(saved.archive))saved.archive=[];return saved}}catch(e){}return emptyCareerStats()}
+function loadCareerStats(){try{const saved=JSON.parse(localStorage.getItem('rjCareerStats')||'null');if(saved&&Array.isArray(saved.players)&&saved.players.length===4){const count=v=>Number.isFinite(Number(v))&&Number(v)>=0?Number(v):0;saved.tournaments=count(saved.tournaments);saved.players=saved.players.map(p=>{p=p&&typeof p==='object'?p:{};return {deals:count(p.deals),correct:count(p.correct),bestRound:count(p.bestRound),wins:count(p.wins),bestTournament:count(p.bestTournament)}});if(!Array.isArray(saved.archive))saved.archive=[];return saved}}catch(e){}return emptyCareerStats()}
 let careerStats=loadCareerStats(),careerRecorded=false;
 const SAVE_KEY='rjCurrentGame';
 function stopTurnClock(preserve=false){if(turnClockInterval!==null){if(preserve)timerRemainingMs=Math.max(0,turnDeadline-Date.now());clearInterval(turnClockInterval);turnClockInterval=null}clockPlayer=-1}
