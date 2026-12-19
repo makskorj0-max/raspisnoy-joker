@@ -251,17 +251,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .last-trick-card .playing-card{width:45px;height:66px;min-width:45px;cursor:default}
 @media(max-width:520px){.last-trick-panel{padding:9px}.last-trick-cards{gap:3px}.last-trick-card .playing-card{width:39px;height:58px;min-width:39px;padding:3px}.last-trick-card .card-center{font-size:25px}}
 
-/* Подсветка текущего хода и доступных карт */
+/* Подсветка текущего хода */
 #seats .seat.active{position:relative;border-color:#dcecff;background:linear-gradient(145deg,#b8d7f044,#dce8f714);box-shadow:0 0 0 2px #c8e2ff55,0 0 14px #83bfff66,0 0 28px #4b9ce533;animation:active-seat-glow 2.2s ease-in-out infinite}
 #seats .seat.active:after{content:"СЕЙЧАС ХОД";display:inline-block;margin:7px auto 0;padding:3px 9px;border:1px solid #c8e2ff88;border-radius:999px;background:#8fc4ff20;color:#e7f2ff;font-size:10px;font-weight:800;letter-spacing:.09em}
 #turnLabel{background:#9fc5f622;border-color:#c8e2ff88!important;color:#f0f7ff!important;box-shadow:0 0 12px #68a9ed33}
-.playing-card.legal-card{border-color:#9fcaff;box-shadow:0 5px 13px #0005,0 0 0 1px #9fcaff88,0 0 13px #68a9ed44;filter:brightness(1.025)}
-.playing-card.illegal-card{opacity:.38;filter:grayscale(.55) saturate(.55);box-shadow:0 2px 6px #0003}
-.playing-card.legal-card:not(:disabled):hover{transform:translateY(-13px) scale(1.035);box-shadow:0 13px 20px #0008,0 0 0 2px #b8d9ff,0 0 20px #68a9ed88}
-.playing-card.legal-card:not(:disabled):active,.playing-card.legal-card:not(:disabled):focus-visible{transform:translateY(-12px) scale(1.045);outline:2px solid #d5eaff;outline-offset:2px}
 @keyframes active-seat-glow{0%,100%{box-shadow:0 0 0 2px #c8e2ff44,0 0 12px #83bfff44,0 0 24px #4b9ce522}50%{box-shadow:0 0 0 3px #c8e2ff77,0 0 18px #83bfff77,0 0 32px #4b9ce544}}
 @media(prefers-reduced-motion:reduce){#seats .seat.active{animation:none}}
-@media(max-width:600px){#seats .seat.active:after{margin-top:5px;font-size:9px}.playing-card.legal-card:not(:disabled):hover{transform:translateY(-8px)}}
+@media(max-width:600px){#seats .seat.active:after{margin-top:5px;font-size:9px}}
 </style>
 </head>
 <body><main class="wrap">
@@ -572,7 +568,7 @@ function render(){
   document.getElementById('trick').innerHTML=Array.from({length:4},(_,i)=>{let t=trick.find(x=>x.player===i);return '<div class="played">'+names[i]+'<br>'+(t?cardHTML(t.card,true,trick[trick.length-1]===t):'ожидает')+'</div>'}).join('');
  let handOwner=bidding?bidTurn:(mode==='bots'?0:turn),activeHand=players[handOwner]?.hand||[];
  const handCanPlay=!bidding&&!done&&turn===handOwner&&(mode!=='bots'||turn===0),legalNow=legalCards(activeHand);
- document.getElementById('hand').innerHTML=activeHand.map((c,i)=>{const allowed=legalNow.includes(c),hint=handCanPlay?(allowed?'legal-card':'illegal-card'):'';return '<button style="--deal-index:'+i+'" class="playing-card deal-card '+hint+' '+(c.joker?'joker':red(c.s)?'red':'')+'" onclick="playCard('+handOwner+','+i+')" '+(!handCanPlay||!allowed?'disabled':'')+'>'+(c.joker?'🃏':c.r+c.s)+'<span style="font-size:12px">'+(c.joker?'JOKER':c.s)+'</span></button>'}).join('')||'Раздача закончена';
+ document.getElementById('hand').innerHTML=activeHand.map((c,i)=>{const allowed=legalNow.includes(c);return '<button style="--deal-index:'+i+'" class="playing-card deal-card '+(c.joker?'joker':red(c.s)?'red':'')+'" onclick="playCard('+handOwner+','+i+')" '+(!handCanPlay||!allowed?'disabled':'')+'>'+(c.joker?'🃏':c.r+c.s)+'<span style="font-size:12px">'+(c.joker?'JOKER':c.s)+'</span></button>'}).join('')||'Раздача закончена';
  document.querySelector('#game h3:nth-of-type(2)').textContent=bidding?(mode==='pairs'?'Карты игрока '+(bidTurn+1)+' для заказа':'Ваши карты для заказа'):(mode==='pairs'?'Карты игрока '+(turn+1)+' — выберите карту для хода':'Ваши карты (видны только вам)');
  saveGameState();
 }
