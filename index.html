@@ -146,6 +146,12 @@ select{background:#10243b;color:#edf3fb;border-color:#a9c5e477}
 .name-grid input{border-color:#b9cce744;background:#08182b;color:#f1f6fc}
 .sound-setting input{accent-color:#b9cce7}
 .playing-card.joker{background:linear-gradient(145deg,#f8faff,#dce8f7);color:#405c83}
+/* Рубашка Bee: синяя геометрическая решётка с ромбовидным мотивом */
+.bee-back-stack{display:flex;justify-content:center;align-items:center;height:25px;margin-top:5px}
+.bee-back{display:inline-grid;place-items:center;width:17px;height:24px;margin-left:-7px;border:1px solid #d5e6f8;border-radius:3px;background-color:#123f78;background-image:repeating-linear-gradient(45deg,transparent 0 4px,#d8e8f522 4px 5px),repeating-linear-gradient(-45deg,transparent 0 4px,#d8e8f522 4px 5px);box-shadow:0 1px 3px #0008;color:#fff;font:bold 5px Arial;letter-spacing:-.3px}
+.bee-back:first-child{margin-left:0}
+.bee-back:after{content:"BEE";display:grid;place-items:center;width:10px;height:10px;border:1px solid #d9e8f5;border-radius:50%;background:#164b88;color:#fff}
+@media(max-width:600px){.bee-back-stack{height:20px;margin-top:3px}.bee-back{width:14px;height:20px;margin-left:-6px;font-size:4px}.bee-back:after{width:8px;height:8px}}
 @media(prefers-reduced-motion:reduce){.tournament-summary:before,.tournament-summary:after{animation:none}}
 
 </style>
@@ -433,7 +439,7 @@ function finish(){
 }
 function render(){
  document.getElementById('turnLabel').textContent=done?'Раздача завершена':turn===0?'Ваш ход':'Ходит '+names[turn];
- document.getElementById('seats').innerHTML=players.map((p,i)=>'<div class="seat '+(turn===i&&!done?'active':'')+'">'+(mode==='pairs'?(i%2===0?'Команда 1+3 · ':'Команда 2+4 · '):'')+names[i]+'<small>Сдающий: '+(dealer===i?'да':'нет')+' • Заявка: '+bids[i]+' • Взятки: '+tricksWon[i]+' • Карты: '+p.hand.length+'</small></div>').join('');
+ document.getElementById('seats').innerHTML=players.map((p,i)=>'<div class="seat '+(turn===i&&!done?'active':'')+'">'+(mode==='pairs'?(i%2===0?'Команда 1+3 · ':'Команда 2+4 · '):'')+names[i]+'<small>Сдающий: '+(dealer===i?'да':'нет')+' • Заявка: '+bids[i]+' • Взятки: '+tricksWon[i]+' • Карты: '+p.hand.length+'</small>'+(i!==0&&p.hand.length&&!done?'<div class="bee-back-stack" aria-label="Карты рубашкой вверх">'+Array.from({length:Math.min(p.hand.length,5)},()=>'<span class="bee-back" aria-hidden="true"></span>').join('')+'</div>':'')+'</div>').join('');
  document.getElementById('trick').innerHTML=Array.from({length:4},(_,i)=>{let t=trick.find(x=>x.player===i);return '<div class="played">'+names[i]+'<br>'+(t?cardHTML(t.card,true):'ожидает')+'</div>'}).join('');
  let handOwner=bidding?bidTurn:(mode==='bots'?0:turn),activeHand=players[handOwner]?.hand||[];
  document.getElementById('hand').innerHTML=activeHand.map((c,i)=>'<button style="--deal-index:'+i+'" class="playing-card deal-card '+(c.joker?'joker':red(c.s)?'red':'')+'" onclick="playCard('+handOwner+','+i+')" '+(bidding||done||turn!==handOwner||!legalCards(activeHand).includes(c)?'disabled':'')+'>'+(c.joker?'🃏':c.r+c.s)+'<span style="font-size:12px">'+(c.joker?'JOKER':c.s)+'</span></button>').join('')||'Раздача закончена';
