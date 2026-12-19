@@ -239,6 +239,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .final-standings tbody tr:first-child td{animation:final-winner-glow 2.2s ease-in-out 1.1s 2}
 .final-standings tbody tr:first-child .final-place{color:#fff0a8;text-shadow:0 0 12px #ffe7a4}
 @media(prefers-reduced-motion:reduce){.final-standings tbody tr{opacity:1;animation:none!important}.final-standings tbody tr:first-child td{animation:none!important}}
+
+/* Просмотр четырёх карт последней взятки */
+.trick-heading{align-items:center;justify-content:center;gap:10px;margin:8px 0}
+.last-trick-button{font-size:11px!important;padding:6px 9px!important;min-height:30px;border-radius:20px!important}
+.last-trick-button:disabled{opacity:.42;cursor:not-allowed}
+.last-trick-panel{max-width:430px;margin:8px auto 12px;padding:12px;border:1px solid #8fc4ff66;border-radius:12px;background:linear-gradient(145deg,#102b48f2,#09182bf2);box-shadow:0 10px 28px #0006;text-align:center}
+.last-trick-title{font-size:12px;color:#cfe6ff;font-weight:800;margin-bottom:10px}
+.last-trick-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 auto 10px}
+.last-trick-card{min-width:0;color:#d9eaff;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.last-trick-card .playing-card{width:45px;height:66px;min-width:45px;cursor:default}
+@media(max-width:520px){.last-trick-panel{padding:9px}.last-trick-cards{gap:3px}.last-trick-card .playing-card{width:39px;height:58px;min-width:39px;padding:3px}.last-trick-card .card-center{font-size:25px}}
 </style>
 </head>
 <body><main class="wrap">
@@ -269,7 +280,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 </section>
 <section class="panel hidden" id="game"><div class="statusbar"><span id="roundLabel">Раздача 1/24</span><span id="trumpLabel">Козырь: ♠</span><span id="turnLabel">Ваш ход</span></div><div class="felt">
 <div class="row" id="seats"></div>
-<h3 style="text-align:center">Карты на столе</h3><div class="table-cards" id="trick"></div>
+<div class="row trick-heading"><h3 style="text-align:center;margin:0">Карты на столе</h3><button class="secondary last-trick-button" id="lastTrickButton" onclick="toggleLastTrick()" disabled>Последняя взятка</button></div><div class="last-trick-panel hidden" id="lastTrickPanel"><div class="last-trick-title">Четыре карты последней взятки</div><div class="last-trick-cards" id="lastTrickCards"></div><button class="secondary" onclick="toggleLastTrick(false)">Закрыть</button></div><div class="table-cards" id="trick"></div>
 <div class="message" id="message"></div>
 <div id="bidding" class="row hidden"><label id="bidLabel">Ваш заказ взяток: <select id="bidValue"></select></label><button onclick="submitBid()">Подтвердить заказ</button></div>
 <h3>Ваши карты — выберите карту для хода</h3><div class="cards" id="hand"></div>
@@ -337,7 +348,7 @@ function toggleRules(){
  button.textContent=opening?'✕ Скрыть правила':'📖 Как играть — правила и подсказки';
 }
 function applyPlayerNames(){names=names.map((fallback,i)=>{const input=document.getElementById("playerName"+i);const raw=input?input.value:"";const clean=raw.replace(/[<>&]/g,"").trim().slice(0,16);const value=clean||fallback;if(input)input.value=value;return value})}
-function startGame(){applyPlayerNames();playSound("deal");document.getElementById('scorePanel').classList.add('hidden');document.getElementById('tournamentSummary').classList.add('hidden');mode=document.getElementById('mode').value;if(round>=24){round=0;scores=[0,0,0,0];history=[];setCorrect=[0,0,0,0];setHigh=[0,0,0,0];careerRecorded=false;renderHistory()}round++;let count=roundsPlan[round-1];trump=document.getElementById('trump').value;dealer=(round-1)%4;let deck=makeDeck();for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}players=Array.from({length:4},(_,i)=>({hand:sortHand(deck.slice(i*count,i*count+count))}));tricksWon=[0,0,0,0];roundPoints=[0,0,0,0];trick=[];turn=0;done=false;jokerModes={};playedThisRound=[];voidThisRound=[new Set(),new Set(),new Set(),new Set()];bids=[0,0,0,0];bidTurn=mode==='pairs'?(dealer+1)%4:0;bidCount=0;bidding=true;document.getElementById('start').classList.add('hidden');document.getElementById('game').classList.remove('hidden');document.getElementById('message').textContent='Карты розданы. Закажите взятки.';announceVoice('Карты розданы. Сделайте заказ.');document.getElementById('roundLabel').textContent='Раздача '+round+'/24 • '+count+' карт';document.getElementById('trumpLabel').textContent='Козырь: '+(trump==='none'?'без козыря':trump);document.getElementById('bidding').classList.remove('hidden');document.getElementById('hand').innerHTML='';showBid();render()}
+function startGame(){applyPlayerNames();playSound("deal");document.getElementById('scorePanel').classList.add('hidden');document.getElementById('tournamentSummary').classList.add('hidden');mode=document.getElementById('mode').value;if(round>=24){round=0;scores=[0,0,0,0];history=[];setCorrect=[0,0,0,0];setHigh=[0,0,0,0];careerRecorded=false;renderHistory()}round++;let count=roundsPlan[round-1];trump=document.getElementById('trump').value;dealer=(round-1)%4;let deck=makeDeck();for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}players=Array.from({length:4},(_,i)=>({hand:sortHand(deck.slice(i*count,i*count+count))}));tricksWon=[0,0,0,0];roundPoints=[0,0,0,0];trick=[];lastTrick=[];turn=0;done=false;jokerModes={};playedThisRound=[];voidThisRound=[new Set(),new Set(),new Set(),new Set()];bids=[0,0,0,0];bidTurn=mode==='pairs'?(dealer+1)%4:0;bidCount=0;bidding=true;document.getElementById('start').classList.add('hidden');document.getElementById('game').classList.remove('hidden');document.getElementById('message').textContent='Карты розданы. Закажите взятки.';announceVoice('Карты розданы. Сделайте заказ.');document.getElementById('roundLabel').textContent='Раздача '+round+'/24 • '+count+' карт';document.getElementById('trumpLabel').textContent='Козырь: '+(trump==='none'?'без козыря':trump);document.getElementById('bidding').classList.remove('hidden');document.getElementById('hand').innerHTML='';showBid();render()}
 let bidTurn=0,bidCount=0,bidding=false,playedThisRound=[],voidThisRound=[new Set(),new Set(),new Set(),new Set()];
 function showBid(){let count=roundsPlan[round-1];document.getElementById('bidLabel').textContent=(mode==='pairs'?names[bidTurn]+', заказ взяток: ':'Ваш заказ взяток: ');document.getElementById('bidValue').innerHTML=Array.from({length:count+1},(_,i)=>'<option>'+i+'</option>').join('');document.getElementById('bidValue').value=estimate(players[bidTurn].hand);document.getElementById('hand').innerHTML=players[bidTurn].hand.map(c=>cardHTML(c,true)).join('');document.getElementById('turnLabel').textContent='Заказ взяток'}
 function submitBid(){let count=roundsPlan[round-1];bids[bidTurn]=Math.max(0,Math.min(count,+document.getElementById('bidValue').value));if(mode==='pairs'){bidCount++;if(bidCount<4){bidTurn=(bidTurn+1)%4;showBid();return}}if(mode==='bots'){for(let i=1;i<4;i++)bids[i]=estimate(players[i].hand)}let bidNotice='';if(bids.reduce((a,b)=>a+b,0)===count){let before=bids[dealer];bids[dealer]=(bids[dealer]+1)%(count+1);bidNotice=' Сумма заказов совпала с числом взяток, поэтому заказ сдающего '+names[dealer]+' автоматически изменён с '+before+' на '+bids[dealer]+'.'}document.getElementById('bidding').classList.add('hidden');bidding=false;turn=(dealer+1)%4;document.getElementById('message').textContent='Заказы сделаны. Начинается игра!'+bidNotice;render();announceVoice(names[turn]+', ваш ход.');if(mode==='bots'&&turn!==0)setTimeout(botTurn,550)}
@@ -490,10 +501,11 @@ function botTurn(){
 }
 function beats(a,b,s){if(a.joker){let m=jokerModes[a.id]||'low',bm=b.joker?(jokerModes[b.id]||'low'):'';if(m==='high')return bm!=='high';if(b.joker&&bm==='high')return false;if(b.s===trump&&trump!=='none')return false;return false}if(b.joker){if((jokerModes[b.id]||'low')==='high')return false;if(a.s===trump&&trump!=='none')return true;return a.s===s}if(trump!=='none'&&a.s===trump&&b.s!==trump)return true;if(trump!=='none'&&b.s===trump&&a.s!==trump)return false;if(a.s===b.s)return value(a)>value(b);return a.s===s&&b.s!==s}
 function winner(t){let w=0,s=t[0].card.joker?t[0].card.declaredSuit:t[0].card.s;for(let i=1;i<t.length;i++)if(beats(t[i].card,t[w].card,s))w=i;return w}
-let collectingTrick=false,lastTrickWinner=-1;
+let collectingTrick=false,lastTrickWinner=-1,lastTrick=[];
 function resolveTrick(){
  if(collectingTrick||trick.length!==4)return;
  let w=winner(trick),win=trick[w].player;
+ lastTrick=trick.map(x=>({player:x.player,card:{...x.card}}));
  tricksWon[win]++;lastTrickWinner=win;playSound("trick");
  document.getElementById("message").textContent=names[win]+' взял(а) взятку!';
  announceVoice(mode==='bots'?(win===0?'Взятка ваша!':'Взятка не ваша. '+names[win]+' забирает её.'):(names[win]+' забирает взятку.'));
@@ -544,11 +556,22 @@ function render(){
  document.getElementById('turnLabel').textContent=done?'Раздача завершена':turn===0?'Ваш ход':'Ходит '+names[turn];
  document.getElementById('seats').innerHTML=players.map((p,i)=>'<div class="seat '+(turn===i&&!done?'active ':'')+(lastTrickWinner===i?'trick-winner':'')+'">'+(mode==='pairs'?(i%2===0?'Команда 1+3 · ':'Команда 2+4 · '):'')+names[i]+'<small>Сдающий: '+(dealer===i?'да':'нет')+' • Заявка: '+bids[i]+' • Взятки: '+tricksWon[i]+' • Карты: '+p.hand.length+'</small>'+(i!==0&&p.hand.length&&!done?'<div class="bee-back-stack" aria-label="Карты рубашкой вверх">'+Array.from({length:Math.min(p.hand.length,5)},()=>'<span class="bee-back" aria-hidden="true"></span>').join('')+'</div>':'')+'</div>').join('');
  document.getElementById('trick').classList.toggle('collecting',collectingTrick);
+ const lastButton=document.getElementById('lastTrickButton');if(lastButton)lastButton.disabled=lastTrick.length!==4;
   document.getElementById('trick').innerHTML=Array.from({length:4},(_,i)=>{let t=trick.find(x=>x.player===i);return '<div class="played">'+names[i]+'<br>'+(t?cardHTML(t.card,true,trick[trick.length-1]===t):'ожидает')+'</div>'}).join('');
  let handOwner=bidding?bidTurn:(mode==='bots'?0:turn),activeHand=players[handOwner]?.hand||[];
  document.getElementById('hand').innerHTML=activeHand.map((c,i)=>'<button style="--deal-index:'+i+'" class="playing-card deal-card '+(c.joker?'joker':red(c.s)?'red':'')+'" onclick="playCard('+handOwner+','+i+')" '+(bidding||done||turn!==handOwner||!legalCards(activeHand).includes(c)?'disabled':'')+'>'+(c.joker?'🃏':c.r+c.s)+'<span style="font-size:12px">'+(c.joker?'JOKER':c.s)+'</span></button>').join('')||'Раздача закончена';
  document.querySelector('#game h3:nth-of-type(2)').textContent=bidding?(mode==='pairs'?'Карты игрока '+(bidTurn+1)+' для заказа':'Ваши карты для заказа'):(mode==='pairs'?'Карты игрока '+(turn+1)+' — выберите карту для хода':'Ваши карты (видны только вам)');
  saveGameState();
+}
+function toggleLastTrick(show){
+ const panel=document.getElementById('lastTrickPanel');if(!panel)return;
+ const open=show===undefined?panel.classList.contains('hidden'):!show;
+ if(open){
+  if(lastTrick.length!==4)return;
+  const cards=document.getElementById('lastTrickCards');
+  cards.innerHTML=lastTrick.slice().sort((a,b)=>a.player-b.player).map(x=>'<div class="last-trick-card"><strong>'+names[x.player]+'</strong>'+cardHTML(x.card,true)+'</div>').join('');
+  panel.classList.remove('hidden');
+ }else panel.classList.add('hidden');
 }
 function renderHistory(){let el=document.getElementById('history');if(!history.length){el.textContent='Сыгранных раздач пока нет.';return}el.innerHTML='<table class="scores"><tr><th>Раздача</th><th>Карт</th><th>Козырь</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr>'+history.map(x=>'<tr><td>'+x.round+'/24</td><td>'+x.count+'</td><td>'+x.trump+'</td>'+x.scores.map((s,i)=>'<td>'+s+' <small>(раздача '+((x.gained[i]>=0?'+':'')+x.gained[i])+(x.bonus&&x.bonus[i]?' • бонус серии +'+x.bonus[i]:'')+')</small></td>').join('')+'</tr>').join('')+'</table>'}
 
