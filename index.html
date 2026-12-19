@@ -152,6 +152,12 @@ function setSoundEnabled(enabled){soundEnabled=!!enabled;try{localStorage.setIte
 function playSound(kind){
  if(!soundEnabled)return;
  try{
+  if(kind==='win'&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window){
+   window.speechSynthesis.cancel();
+   const voice=new SpeechSynthesisUtterance('Лохи');
+   voice.lang='ru-RU';voice.rate=0.92;voice.pitch=0.82;voice.volume=1;
+   window.speechSynthesis.speak(voice);return;
+  }
   const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
   soundContext=soundContext||new AudioCtx();if(soundContext.state==='suspended')soundContext.resume();
   const now=soundContext.currentTime;
