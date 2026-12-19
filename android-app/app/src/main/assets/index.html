@@ -291,83 +291,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #hand{display:flex!important;visibility:visible!important;opacity:1!important;min-height:112px}
 #hand .playing-card{display:flex!important;visibility:visible!important;opacity:1!important}
 @media(max-width:520px){#bidding:not(.hidden){flex-direction:column}#bidding #bidValue{min-width:88px}}
-
-/* NIGHT CLUB — цельный стол и компактная мобильная композиция */
-:root{color-scheme:dark;--gold:#d8e6f7;--cream:#edf5ff;--green:#071426;--felt:#102e50}
-html{background:#050b16}
-body{padding:clamp(6px,2vw,18px);color:#eaf3ff;background:radial-gradient(ellipse at 50% 12%,#18385d 0%,#09182d 48%,#030711 100%);background-attachment:fixed}
-body:before{background:radial-gradient(ellipse at 50% 40%,#4a9fff18,transparent 58%),radial-gradient(ellipse at 50% 100%,#1d6dbb20,transparent 55%)}
-.wrap{max-width:980px}
-header{padding:8px 0 12px}
-header>div:first-child{border:1px solid #a9c9ed99!important;background:linear-gradient(145deg,#24476b,#0b1c33)!important;box-shadow:0 0 24px #57aaff35,inset 0 0 15px #d8eaff12!important}
-h1{color:#e6f2ff;text-shadow:0 0 22px #55aaff55;letter-spacing:.11em}
-h2,h3{color:#e5f1ff}
-.muted{color:#a9c1dc}
-.panel{background:linear-gradient(145deg,#0b1a2deF,#071426f5);border:1px solid #8db9e45c;box-shadow:0 12px 34px #0008,0 0 22px #348de51a}
-button{background:linear-gradient(135deg,#dcecff,#8eafd2);color:#07172b;box-shadow:0 4px 14px #0005}
-button.secondary{color:#e8f3ff;background:linear-gradient(145deg,#183453,#0b1d34);border:1px solid #8fb9e5a8}
-select{background:#102743;color:#eff7ff;border-color:#86b8e9}
-#game>.felt{position:relative;isolation:isolate;overflow:hidden;padding:clamp(12px,2.4vw,25px);border:8px solid #9bb9d8;border-radius:48px;background:radial-gradient(ellipse at 50% 38%,#24517a 0%,#14375d 52%,#0a203b 100%);box-shadow:0 0 0 3px #1a2b43,0 0 0 6px #6d8db4,0 0 34px #55aaff45,inset 0 0 0 2px #d5e8ff55,inset 0 0 50px #020b19}
-#game>.felt:before{inset:9px;border:1px solid #c5e1ff45;border-radius:39px;box-shadow:inset 0 0 30px #65b5ff16}
-#seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,16px);max-width:760px;margin:0 auto 16px}
-#seats .seat{max-width:none;min-width:0;min-height:0;padding:clamp(9px,1.8vw,16px);border-radius:18px;border:1px solid #8dbce77a;background:linear-gradient(145deg,#d6eaff20,#071a31a8);box-shadow:inset 0 1px #ffffff20,0 7px 20px #0003;color:#eaf4ff}
-#seats .seat.active{border-color:#b9e2ff;background:linear-gradient(145deg,#4a9de84a,#102a49);box-shadow:0 0 0 2px #80c8ff35,0 0 26px #59b6ff55}
-#seats .seat small{color:#b6cbe2;font-size:12px}
-.seat-heading{color:#f3f8ff;font-size:clamp(14px,2vw,18px)}
-.bid-counter{border-color:#9bbde4;background:#0b2542;color:#edf6ff}
-.bid-counter.bid-progress-met{border-color:#f0d48a;background:#8a6c2b55;color:#ffe7a7}
-.turn-clock-track{background:#9fc8ee2e}
-.turn-clock-fill{background:linear-gradient(90deg,#71baff,#d8ecff)}
-.bee-back{width:24px;height:34px;margin-left:-9px;border:1px solid #d6eaff;border-radius:5px;background-color:#123d70;background-image:repeating-linear-gradient(45deg,transparent 0 4px,#dceeff55 4px 5px),repeating-linear-gradient(-45deg,transparent 0 4px,#dceeff55 4px 5px);box-shadow:0 2px 8px #0009}
-.bee-back:after{width:15px;height:15px;border-color:#e4f2ff;background:linear-gradient(145deg,#2868a8,#0b2d55);font-size:6px;letter-spacing:0}
-.table-cards{max-width:660px;gap:clamp(6px,2vw,14px);margin:14px auto}
-.played{min-height:105px;border:1px solid #83b7e65c;border-radius:15px;background:linear-gradient(145deg,#d8ecff18,#06172b80);color:#d8eaff}
-.played:has(.playing-card){border-color:#a9d8ff;background:#0a2440}
-.played .playing-card{width:54px;height:78px}
-#game>.felt>.trick-heading{position:relative;z-index:1;margin:14px 0 6px}
-#game>.felt>.trick-heading h3{letter-spacing:.03em;text-shadow:0 0 16px #75baff45}
-#message{background:#06172bbd;border:1px solid #8ebce74a;border-radius:14px;color:#e9f4ff;padding:10px}
-#bidding:not(.hidden){background:#071a30e8;border-color:#80b8eb88}
-#handHeading{text-align:center;margin:20px 0 5px;color:#eaf4ff}
-#hand{min-height:116px;padding:12px 5px 16px}
-#hand .playing-card{width:clamp(48px,8vw,66px);height:clamp(72px,12vw,98px);border-radius:10px;box-shadow:0 8px 18px #0008,0 0 0 1px #fff}
-#hand .playing-card:not(:disabled):hover{box-shadow:0 12px 24px #0009,0 0 18px #7cc5ff66}
-#lastTrickPanel{background:linear-gradient(145deg,#15385b,#08172b);border-color:#8ecaff}
-#game>.felt>.row:last-child{padding-top:10px;border-top:1px solid #a9d1f42b}
-.message,.statusbar span{color:#dcecff}
-.statusbar span{background:#06172bc9;border-color:#80b8eb55}
-@media(max-width:600px){
- body{padding:4px}
- .panel{padding:9px;border-radius:14px}
- header{padding:3px 0 8px}
- header>div:first-child{width:44px;height:44px;border-radius:13px}
- h1{font-size:22px;letter-spacing:.06em}
- #game>.felt{padding:10px 7px;border-width:5px;border-radius:28px;box-shadow:0 0 0 2px #1a2b43,0 0 0 4px #6d8db4,0 0 24px #55aaff38,inset 0 0 0 1px #d5e8ff55,inset 0 0 34px #020b19}
- #game>.felt:before{inset:5px;border-radius:21px}
- #seats{gap:7px;margin-bottom:10px}
- #seats .seat{padding:8px 5px;border-radius:13px}
- #seats .seat small{font-size:10px;line-height:1.35}
- .seat-heading{font-size:13px;gap:4px}
- .bid-counter{font-size:10px;padding:3px 6px;min-width:42px}
- .bee-back{width:18px;height:26px;margin-left:-7px}
- .bee-back:after{width:11px;height:11px;font-size:5px}
- .statusbar{gap:4px;margin-bottom:9px}
- .statusbar span{font-size:10px;padding:5px 6px}
- .table-cards{gap:4px;margin:8px auto}
- .played{min-height:78px;padding:4px 1px;font-size:10px;border-radius:10px}
- .played .playing-card{width:39px;height:57px;font-size:15px;padding:4px}
- #game>.felt>.trick-heading{margin:8px 0 4px}
- #game>.felt>.trick-heading h3{font-size:16px}
- #handHeading{font-size:17px;margin:12px 0 2px}
- #hand{min-height:94px;gap:5px;padding:8px 0 12px}
- #hand .playing-card{width:43px;height:64px;font-size:17px;padding:5px}
- #message{font-size:12px}
-}
-@media(max-width:360px){#seats .seat small{font-size:9px}.played .playing-card{width:34px;height:51px}}
-/* Не оставляем пустую область руки после завершения сдачи */
-#hand:empty{display:none!important;min-height:0!important;padding:0!important}
-#handHeading:has(+ #hand:empty){display:none}
-
 </style>
 </head>
 <body><main class="wrap">
@@ -752,7 +675,7 @@ function render(){
  if(bidding){document.getElementById('bidding').classList.remove('hidden');if(!document.getElementById('bidValue'))showBid()}let handOwner=bidding?bidTurn:(mode==='bots'?0:turn),activeHand=players[handOwner]?.hand||[];
  // Единый рендер карт для заказа и игрового хода: лицевая сторона не должна исчезать при обновлении стола.
  const handCanPlay=!bidding&&!done&&turn===handOwner&&(mode!=='bots'||turn===0),legalNow=legalCards(activeHand);
- document.getElementById('hand').innerHTML=done?'':(activeHand.map((c,i)=>{const allowed=legalNow.includes(c),disabled=!handCanPlay||!allowed;return cardHTML(c,disabled).replace('<button ','<button style="--deal-index:'+i+'" onclick="playCard('+handOwner+','+i+')" ')}).join('')||(bidding?'Карты игрока не найдены — начните новую раздачу.':''));
+ document.getElementById('hand').innerHTML=activeHand.map((c,i)=>{const allowed=legalNow.includes(c),disabled=!handCanPlay||!allowed;return cardHTML(c,disabled).replace('<button ','<button style="--deal-index:'+i+'" onclick="playCard('+handOwner+','+i+')" ')}).join('')||(bidding?'Карты игрока не найдены — начните новую раздачу.':'Раздача закончена');
  const handHeading=document.getElementById('handHeading');if(handHeading)handHeading.textContent=bidding?(mode==='pairs'?'Карты игрока '+(bidTurn+1)+' для заказа':'Ваши карты для заказа'):(mode==='pairs'?'Карты игрока '+(turn+1)+' — выберите карту для хода':'Ваши карты (видны только вам)');
  syncTurnClock();saveGameState();
 }
