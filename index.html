@@ -44,6 +44,9 @@ select{background:#10291e;color:var(--cream);border:1px solid #d5bd7977;border-r
 .playing-card:before{content:"";position:absolute;inset:3px;border:1px solid #d8d0bf66;border-radius:5px;pointer-events:none}
 .playing-card:not(:disabled):hover{transform:translateY(-10px) rotate(-1deg);box-shadow:0 12px 18px #0006}
 .playing-card:disabled{opacity:.68;filter:saturate(.8)}
+/* Ненавязчивая подсветка карт, которыми можно сходить прямо сейчас */
+.playing-card.playable{border-color:#8fcaff;box-shadow:0 0 0 2px #8fcaff55,0 0 13px #55aaff66,0 5px 12px #0005;filter:brightness(1.035)}
+.playing-card.playable:focus-visible{outline:2px solid #d5ecff;outline-offset:3px}
 .playing-card.joker{background:linear-gradient(145deg,#fff8ff,#e9dcf5);color:#673ba2}
 .message{position:relative;z-index:1;padding:8px 10px;margin:5px auto;max-width:700px;border-radius:10px;background:#061b1266;font-weight:bold;line-height:1.45}
 #bidding{position:relative;z-index:1;padding:12px;margin:10px auto;border:1px solid #f3cf7555;border-radius:12px;background:#071b13aa}
@@ -568,7 +571,7 @@ function render(){
   document.getElementById('trick').innerHTML=Array.from({length:4},(_,i)=>{let t=trick.find(x=>x.player===i);return '<div class="played">'+names[i]+'<br>'+(t?cardHTML(t.card,true,trick[trick.length-1]===t):'ожидает')+'</div>'}).join('');
  let handOwner=bidding?bidTurn:(mode==='bots'?0:turn),activeHand=players[handOwner]?.hand||[];
  const handCanPlay=!bidding&&!done&&turn===handOwner&&(mode!=='bots'||turn===0),legalNow=legalCards(activeHand);
- document.getElementById('hand').innerHTML=activeHand.map((c,i)=>{const allowed=legalNow.includes(c);return '<button style="--deal-index:'+i+'" class="playing-card deal-card '+(c.joker?'joker':red(c.s)?'red':'')+'" onclick="playCard('+handOwner+','+i+')" '+(!handCanPlay||!allowed?'disabled':'')+'>'+(c.joker?'🃏':c.r+c.s)+'<span style="font-size:12px">'+(c.joker?'JOKER':c.s)+'</span></button>'}).join('')||'Раздача закончена';
+ document.getElementById('hand').innerHTML=activeHand.map((c,i)=>{const allowed=legalNow.includes(c);return '<button style="--deal-index:'+i+'" class="playing-card deal-card '+(handCanPlay&&allowed?'playable ':'')+(c.joker?'joker':red(c.s)?'red':'')+'" onclick="playCard('+handOwner+','+i+')" '+(!handCanPlay||!allowed?'disabled':'')+'>'+(c.joker?'🃏':c.r+c.s)+'<span style="font-size:12px">'+(c.joker?'JOKER':c.s)+'</span></button>'}).join('')||'Раздача закончена';
  document.querySelector('#game h3:nth-of-type(2)').textContent=bidding?(mode==='pairs'?'Карты игрока '+(bidTurn+1)+' для заказа':'Ваши карты для заказа'):(mode==='pairs'?'Карты игрока '+(turn+1)+' — выберите карту для хода':'Ваши карты (видны только вам)');
  saveGameState();
 }
