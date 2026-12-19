@@ -208,6 +208,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .table-cards.collecting .played{border-color:#8bd5ff55;box-shadow:inset 0 0 24px #398bda22}
 @media(prefers-reduced-motion:reduce){.table-cards.collecting .played .playing-card{animation:none;opacity:0}}
 
+/* Стопка взятой карты появляется у победителя и мягко оседает */
+@keyframes collected-stack-pop{0%{opacity:0;transform:translate(0,8px) scale(.45) rotate(-12deg)}35%{opacity:1;transform:translate(0,-5px) scale(1.12) rotate(3deg)}72%{opacity:1;transform:translate(0,0) scale(1) rotate(0)}100%{opacity:0;transform:translate(0,-7px) scale(.88) rotate(0)}}
+@keyframes trick-count-pulse{0%,100%{color:inherit;text-shadow:none}35%,72%{color:#fff2b5;text-shadow:0 0 10px #ffd76a,0 0 18px #ffbd4a}}
+.seat.collecting-stack{position:relative}
+.seat.collecting-stack::after{content:'';position:absolute;z-index:3;right:8px;top:-13px;width:25px;height:36px;border-radius:4px;border:2px solid #d6e8f5;background:repeating-linear-gradient(135deg,#174b78 0 3px,#397fb2 3px 5px);box-shadow:0 2px 5px #0009,3px 2px 0 -1px #e8edf0,5px 3px 0 -1px #174b78;opacity:0;pointer-events:none;animation:collected-stack-pop .48s cubic-bezier(.2,.8,.25,1) .38s both}
+.seat.collecting-stack .trick-count{display:inline-block;animation:trick-count-pulse .62s ease-out .38s both}
+@media(prefers-reduced-motion:reduce){.seat.collecting-stack::after,.seat.collecting-stack .trick-count{animation:none}.seat.collecting-stack::after{opacity:0}}
 /* Победитель взятки — краткая неоновая подсветка места */
 @keyframes winner-seat-pulse{0%{box-shadow:0 0 0 0 #83caff00, inset 0 0 0 #83caff00}25%{box-shadow:0 0 0 3px #8bd5ff99,0 0 32px #4baaffaa,inset 0 0 25px #4baaff38}65%{box-shadow:0 0 0 2px #8bd5ff66,0 0 24px #4baaff77,inset 0 0 18px #4baaff24}100%{box-shadow:0 0 0 1px #8bd5ff33,0 0 12px #4baaff44,inset 0 0 10px #4baaff12}}
 .seat.trick-winner{position:relative;border-color:#a9dcff!important;background:linear-gradient(145deg,#65baff35,#ffffff0c)!important;animation:winner-seat-pulse 1.15s ease-out both;transform:translateY(-3px)}
@@ -572,7 +579,7 @@ function finish(){
 }
 function render(){
  document.getElementById('turnLabel').textContent=done?'Раздача завершена':turn===0?'Ваш ход':'Ходит '+names[turn];
- document.getElementById('seats').innerHTML=players.map((p,i)=>'<div class="seat '+(turn===i&&!done?'active ':'')+(lastTrickWinner===i?'trick-winner':'')+'">'+(mode==='pairs'?(i%2===0?'Команда 1+3 · ':'Команда 2+4 · '):'')+names[i]+'<small>Сдающий: '+(dealer===i?'да':'нет')+' • Заявка: '+bids[i]+' • Взятки: '+tricksWon[i]+' • Карты: '+p.hand.length+'</small>'+(i!==0&&p.hand.length&&!done?'<div class="bee-back-stack" aria-label="Карты рубашкой вверх">'+Array.from({length:Math.min(p.hand.length,5)},()=>'<span class="bee-back" aria-hidden="true"></span>').join('')+'</div>':'')+'</div>').join('');
+ document.getElementById('seats').innerHTML=players.map((p,i)=>'<div class="seat '+(turn===i&&!done?'active ':'')+(lastTrickWinner===i?'trick-winner':'')+(collectingTrick&&lastTrickWinner===i?' collecting-stack':'')+'">'+(mode==='pairs'?(i%2===0?'Команда 1+3 · ':'Команда 2+4 · '):'')+names[i]+'<small>Сдающий: '+(dealer===i?'да':'нет')+' • Заявка: '+bids[i]+' • Взятки: <b class="trick-count">'+tricksWon[i]+'</b> • Карты: '+p.hand.length+'</small>'+(i!==0&&p.hand.length&&!done?'<div class="bee-back-stack" aria-label="Карты рубашкой вверх">'+Array.from({length:Math.min(p.hand.length,5)},()=>'<span class="bee-back" aria-hidden="true"></span>').join('')+'</div>':'')+'</div>').join('');
  document.getElementById('trick').classList.toggle('collecting',collectingTrick);
  const lastButton=document.getElementById('lastTrickButton');if(lastButton)lastButton.disabled=lastTrick.length!==4;
   document.getElementById('trick').innerHTML=Array.from({length:4},(_,i)=>{let t=trick.find(x=>x.player===i);return '<div class="played">'+names[i]+'<br>'+(t?cardHTML(t.card,true,trick[trick.length-1]===t):'ожидает')+'</div>'}).join('');
