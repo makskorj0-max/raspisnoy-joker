@@ -352,7 +352,7 @@ function syncTurnClock(){
  const active=!bidding&&!done&&!collectingTrick&&players[turn]?.hand?.length&&trick.length<4;
  if(!active){stopTurnClock(!paused);return}
  if(clockPlayer!==turn||turnClockInterval===null){
-  stopTurnClock();clockPlayer=turn;turnDeadline=Date.now()+(timerRemainingMs>0?timerRemainingMs:15000);timerRemainingMs=15000;
+  stopTurnClock();clockPlayer=turn;turnDeadline=Date.now()+(timerRemainingMs>=0?timerRemainingMs:15000);timerRemainingMs=15000;
   turnClockInterval=setInterval(()=>{
    if(bidding||done||collectingTrick||turn!==clockPlayer){stopTurnClock(true);return}
    const left=Math.max(0,turnDeadline-Date.now()),seconds=Math.ceil(left/1000);
@@ -368,7 +368,7 @@ function scheduleGameAction(fn,delay){const id=setTimeout(()=>{gameTimers=gameTi
 function clearGameActions(){gameTimers.forEach(clearTimeout);gameTimers=[]}
 function saveGameState(){
  if(!round||!players.length)return;
- const state={version:1,mode,names,players,turn,trick,trump,tricksWon,scores,bids,round,done,history,dealer,setCorrect,setHigh,roundPoints,jokerModes,bidding,bidTurn,bidCount,playedThisRound,voidThisRound:voidThisRound.map(s=>Array.from(s)),careerRecorded,paused,timerRemainingMs};
+ const savedTimerRemainingMs=turnClockInterval!==null?Math.max(0,Math.min(15000,turnDeadline-Date.now())):timerRemainingMs;const state={version:1,mode,names,players,turn,trick,trump,tricksWon,scores,bids,round,done,history,dealer,setCorrect,setHigh,roundPoints,jokerModes,bidding,bidTurn,bidCount,playedThisRound,voidThisRound:voidThisRound.map(s=>Array.from(s)),careerRecorded,paused,timerRemainingMs:savedTimerRemainingMs};
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){}refreshResumeBox();
 }
 function readSavedGame(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return s&&s.version===1&&Array.isArray(s.players)&&s.players.length===4&&Array.isArray(s.scores)&&s.scores.length===4?s:null}catch(e){return null}}
@@ -755,4 +755,5 @@ function pauseGame(){if(paused||done||collectingTrick)return;paused=true;documen
 function resumeGame(){if(!paused)return;paused=false;document.getElementById('pauseScreen').classList.add('hidden');render();saveGameState();if(trick.length===4)scheduleGameAction(resolveTrick,250);else if(!bidding&&mode==='bots'&&turn!==0)scheduleGameAction(botTurn,350)}
 function exitToMenu(){document.getElementById('pauseActions').classList.add('hidden');document.getElementById('exitConfirm').classList.remove('hidden')}function cancelExitToMenu(){document.getElementById('exitConfirm').classList.add('hidden');document.getElementById('pauseActions').classList.remove('hidden')}function confirmExitToMenu(){if(!paused)pauseGame();document.getElementById('pauseScreen').classList.add('hidden');document.getElementById('game').classList.add('hidden');document.getElementById('start').classList.remove('hidden');document.querySelector('#start h2').textContent='Режим игры';refreshResumeBox()}function resetGame(){discardSavedGame();scores=[0,0,0,0];round=0;history=[];setCorrect=[0,0,0,0];setHigh=[0,0,0,0];hideScores();newDeal();renderHistory()}
 refreshResumeBox();
+window.addEventListener('pagehide',saveGameState);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGameState()});
 </script></body></html>
