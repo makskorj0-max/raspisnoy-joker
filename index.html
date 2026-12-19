@@ -227,6 +227,18 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 @keyframes firework-burst{0%{opacity:0;transform:scale(.1)}12%{opacity:1}75%{opacity:.9}100%{opacity:0;transform:scale(1.7)}}
 @keyframes firework-rays{0%{transform:scale(.12);opacity:0}18%{opacity:1}100%{transform:scale(1.35);opacity:0}}
 @media(prefers-reduced-motion:reduce){.celebration-piece,.celebration-burst,.celebration-burst:before{animation:none!important;display:none!important}}
+
+/* Итоговая таблица раскрывается по местам */
+@keyframes final-row-reveal{0%{opacity:0;transform:translateY(17px) scale(.975);filter:blur(3px)}70%{opacity:1;transform:translateY(-2px) scale(1.005);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes final-winner-glow{0%,100%{box-shadow:0 0 0 1px #f3cf7522,inset 0 0 12px #f3cf7508}50%{box-shadow:0 0 0 2px #ffe7a488,0 0 25px #f3cf7566,inset 0 0 22px #f3cf7528}}
+.final-standings tbody tr{opacity:0;animation:final-row-reveal .62s cubic-bezier(.2,.8,.25,1) both}
+.final-standings tbody tr:nth-child(1){animation-delay:.22s}
+.final-standings tbody tr:nth-child(2){animation-delay:.48s}
+.final-standings tbody tr:nth-child(3){animation-delay:.74s}
+.final-standings tbody tr:nth-child(4){animation-delay:1s}
+.final-standings tbody tr:first-child td{animation:final-winner-glow 2.2s ease-in-out 1.1s 2}
+.final-standings tbody tr:first-child .final-place{color:#fff0a8;text-shadow:0 0 12px #ffe7a4}
+@media(prefers-reduced-motion:reduce){.final-standings tbody tr{opacity:1;animation:none!important}.final-standings tbody tr:first-child td{animation:none!important}}
 </style>
 </head>
 <body><main class="wrap">
