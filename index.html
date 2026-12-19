@@ -294,6 +294,71 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 /* После завершения раздачи не резервируем пустое место под руку */
 #hand:empty{display:none!important;min-height:0!important;padding:0!important;margin:0!important}
 #handHeading.hidden{display:none!important}
+
+/* NIGHT CLUB TABLE LAYOUT — players seated around the felt */
+#game>.felt{
+ position:relative;isolation:isolate;overflow:hidden;
+ min-height:clamp(650px,82vh,900px);
+ padding:clamp(14px,2.4vw,26px);
+ border:7px solid #a9c5e4;border-radius:clamp(90px,18vw,190px)/clamp(55px,12vw,130px);
+ background:radial-gradient(ellipse at 50% 46%,#315d8a 0%,#193e67 53%,#091d36 100%);
+ box-shadow:inset 0 0 0 2px #e2efff55,inset 0 0 65px #020b18cc,0 0 0 2px #263e5e,0 0 28px #68aaff44,0 18px 42px #0009;
+}
+#game>.felt:before{inset:10px;border:1px solid #dcecff55;border-radius:inherit;box-shadow:inset 0 0 38px #8fc4ff16;pointer-events:none}
+#seats{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+ grid-template-areas:". north ." "west . east" ". south .";
+ grid-template-rows:auto minmax(55px,auto) auto;
+ align-items:center;justify-items:stretch;gap:8px;
+ width:100%;max-width:760px;margin:0 auto 12px;position:relative;z-index:2;
+}
+#seats .player-seat-0{grid-area:south}
+#seats .player-seat-1{grid-area:north}
+#seats .player-seat-2{grid-area:east}
+#seats .player-seat-3{grid-area:west}
+#seats .seat{
+ width:100%;max-width:none;min-width:0;min-height:0;flex:none;
+ padding:clamp(7px,1.3vw,13px);border:1px solid #b8d7f088;border-radius:15px;
+ background:linear-gradient(145deg,#d9edff26,#071a31b8);
+ box-shadow:inset 0 1px #fff3,0 7px 20px #0004;color:#edf6ff;
+}
+#seats .seat.active{border-color:#e1f3ff;background:linear-gradient(145deg,#66baff55,#102a49);box-shadow:0 0 0 2px #9bd5ff55,0 0 25px #65baff66}
+#seats .seat small{font-size:clamp(9px,1.15vw,12px);line-height:1.35;color:#c5d9ef}
+#seats .seat-heading{font-size:clamp(11px,1.6vw,16px);color:#f4f9ff}
+#seats .turn-clock{margin-top:5px}
+#seats .bee-back-stack{margin-top:4px}
+#game>.felt>.trick-heading{position:relative;z-index:2;margin:8px auto 5px}
+#game>.felt>.trick-heading h3{letter-spacing:.04em;text-shadow:0 0 18px #83c4ff88}
+#trick{position:relative;z-index:2;max-width:620px;margin:8px auto 12px}
+#trick .played{border:1px solid #a9d2f477;border-radius:14px;background:linear-gradient(145deg,#d9edff20,#06172b99);color:#e8f4ff;min-height:88px}
+#message{position:relative;z-index:2;background:#06172bd9;border:1px solid #a9d2f455;border-radius:12px;color:#eff7ff}
+#bidding:not(.hidden){position:relative;z-index:2;background:#071a30e8;border-color:#a9d2f488}
+#handHeading,#hand,.felt>.row:last-child{position:relative;z-index:2}
+#handHeading{text-align:center;color:#edf6ff;text-shadow:0 0 16px #75baff55;margin:14px 0 4px}
+#hand{min-height:105px;padding:8px 4px 12px}
+#hand .playing-card{width:clamp(42px,7vw,62px);height:clamp(62px,10.5vw,92px);border-radius:9px;box-shadow:0 8px 18px #0008,0 0 0 1px #fff}
+@media(max-width:600px){
+ #game>.felt{min-height:600px;padding:10px 6px;border-width:5px;border-radius:64px/38px}
+ #game>.felt:before{inset:6px}
+ #seats{grid-template-rows:auto minmax(42px,auto) auto;gap:5px;margin-bottom:8px}
+ #seats .seat{padding:6px 3px;border-radius:11px}
+ #seats .seat small{font-size:9px}
+ #seats .seat-heading{font-size:11px;gap:3px}
+ #seats .bid-counter{font-size:9px;min-width:36px;padding:2px 5px}
+ #seats .turn-clock{font-size:9px}
+ #seats .bee-back{width:13px;height:18px;margin-left:-5px}
+ #seats .bee-back:after{width:8px;height:8px;font-size:4px}
+ #trick{gap:4px;margin:6px auto}
+ #trick .played{min-height:65px;padding:3px 1px;font-size:9px}
+ #trick .played .playing-card{width:34px;height:50px;font-size:14px;padding:3px}
+ #game>.felt>.trick-heading{margin:5px auto 2px}
+ #game>.felt>.trick-heading h3{font-size:15px}
+ #handHeading{font-size:15px;margin:8px 0 2px}
+ #hand{min-height:76px;gap:4px;padding:6px 0 9px}
+ #hand .playing-card{width:39px;height:58px;font-size:15px;padding:4px}
+ #message{font-size:11px;padding:6px}
+}
+
 </style>
 </head>
 <body><main class="wrap">
@@ -670,7 +735,7 @@ function finish(){
 }
 function render(){
  document.getElementById('turnLabel').textContent=done?'Раздача завершена':turn===0?'Ваш ход':'Ходит '+names[turn];
- document.getElementById('seats').innerHTML=players.map((p,i)=>'<div class="seat '+(turn===i&&!done?'active ':'')+(lastTrickWinner===i?'trick-winner':'')+(collectingTrick&&lastTrickWinner===i?' collecting-stack':'')+'"><div class="seat-heading">'+(mode==='pairs'?(i%2===0?'Команда 1+3 · ':'Команда 2+4 · '):'')+names[i]+'<span class="bid-counter '+(tricksWon[i]===bids[i]?'bid-progress-met':tricksWon[i]>bids[i]?'bid-progress-over':'')+'" title="Взято / заказано взяток" aria-label="Взято '+tricksWon[i]+' из '+bids[i]+' заказанных взяток">🎯 '+tricksWon[i]+' / '+bids[i]+'</span></div><small>Сдающий: '+(dealer===i?'да':'нет')+' • Взятки: <b class="trick-count">'+tricksWon[i]+'</b> • Карты: '+p.hand.length+'</small><div class="turn-clock" id="turnClock'+i+'"><span id="turnClockLabel'+i+'">'+(i===turn&&!bidding&&!done?'15 сек.':'Ожидание')+'</span><div class="turn-clock-track"><div class="turn-clock-fill" id="turnClockFill'+i+'" style="width:'+(i===turn&&!bidding&&!done?100:0)+'%"></div></div></div>'+(i!==0&&p.hand.length&&!done?'<div class="bee-back-stack" aria-label="Карты рубашкой вверх">'+Array.from({length:Math.min(p.hand.length,5)},()=>'<span class="bee-back" aria-hidden="true"></span>').join('')+'</div>':'')+'</div>').join('');
+ document.getElementById('seats').innerHTML=players.map((p,i)=>'<div class="seat player-seat-'+i+' '+(turn===i&&!done?'active ':'')+(lastTrickWinner===i?'trick-winner':'')+(collectingTrick&&lastTrickWinner===i?' collecting-stack':'')+'"><div class="seat-heading">'+(mode==='pairs'?(i%2===0?'Команда 1+3 · ':'Команда 2+4 · '):'')+names[i]+'<span class="bid-counter '+(tricksWon[i]===bids[i]?'bid-progress-met':tricksWon[i]>bids[i]?'bid-progress-over':'')+'" title="Взято / заказано взяток" aria-label="Взято '+tricksWon[i]+' из '+bids[i]+' заказанных взяток">🎯 '+tricksWon[i]+' / '+bids[i]+'</span></div><small>Сдающий: '+(dealer===i?'да':'нет')+' • Взятки: <b class="trick-count">'+tricksWon[i]+'</b> • Карты: '+p.hand.length+'</small><div class="turn-clock" id="turnClock'+i+'"><span id="turnClockLabel'+i+'">'+(i===turn&&!bidding&&!done?'15 сек.':'Ожидание')+'</span><div class="turn-clock-track"><div class="turn-clock-fill" id="turnClockFill'+i+'" style="width:'+(i===turn&&!bidding&&!done?100:0)+'%"></div></div></div>'+(i!==0&&p.hand.length&&!done?'<div class="bee-back-stack" aria-label="Карты рубашкой вверх">'+Array.from({length:Math.min(p.hand.length,5)},()=>'<span class="bee-back" aria-hidden="true"></span>').join('')+'</div>':'')+'</div>').join('');
  document.getElementById('trick').classList.toggle('collecting',collectingTrick);
  const pauseButton=document.getElementById('pauseButton');if(pauseButton)pauseButton.disabled=done||collectingTrick;
  const lastButton=document.getElementById('lastTrickButton');if(lastButton)lastButton.disabled=lastTrick.length!==4;
