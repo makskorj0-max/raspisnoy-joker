@@ -104,6 +104,12 @@ select{background:#10291e;color:var(--cream);border:1px solid #d5bd7977;border-r
 .rules-note{padding:10px 12px;border-left:3px solid #d5ad59;background:#f3cf7510;border-radius:0 8px 8px 0;font-size:13px;line-height:1.55;color:#e8dfc5}
 .resume-box{margin:12px auto;padding:12px;border:1px solid #f3cf7580;border-radius:12px;background:#f3cf7510;text-align:center;max-width:560px}.resume-box p{margin:4px 0 8px;color:#e8dfc5;font-size:13px}.resume-box button{margin:4px}
 @media(max-width:520px){.rules-grid{grid-template-columns:1fr}.rules-panel{padding:10px}}
+/* На мобильных устройствах селектор заказа и карты всегда остаются видимыми */
+#bidding label{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+#bidValue{display:inline-block;min-width:76px;min-height:42px;padding:8px 12px;font-size:16px;color:#edf3fb;background:#10243b;border:1px solid #a9c5e4;border-radius:9px}
+#hand{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:8px;min-height:122px;visibility:visible;opacity:1}
+#hand .playing-card{flex:0 0 auto;visibility:visible;opacity:1}
+@media(max-width:520px){#hand{gap:5px;min-height:100px}#bidValue{min-width:72px}}
 
 .name-settings{margin:12px 0;padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08}.name-settings>strong{display:block;color:#f6d889;margin-bottom:9px}.name-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.name-grid label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#d9cfb5;text-align:left}.name-grid input{width:100%;min-width:0;padding:9px;border:1px solid #ffffff30;border-radius:8px;background:#08170f;color:#fff;font:inherit}.name-settings small{display:block;margin-top:8px;color:#b9b19e;font-size:11px}@media(max-width:520px){.name-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -659,8 +665,9 @@ function render(){
  const lastButton=document.getElementById('lastTrickButton');if(lastButton)lastButton.disabled=lastTrick.length!==4;
   document.getElementById('trick').innerHTML=Array.from({length:4},(_,i)=>{let t=trick.find(x=>x.player===i);return '<div class="played">'+names[i]+'<br>'+(t?cardHTML(t.card,true,trick[trick.length-1]===t):'ожидает')+'</div>'}).join('');
  let handOwner=bidding?bidTurn:(mode==='bots'?0:turn),activeHand=players[handOwner]?.hand||[];
+ // Единый рендер карт для заказа и игрового хода: лицевая сторона не должна исчезать при обновлении стола.
  const handCanPlay=!bidding&&!done&&turn===handOwner&&(mode!=='bots'||turn===0),legalNow=legalCards(activeHand);
- document.getElementById('hand').innerHTML=activeHand.map((c,i)=>{const allowed=legalNow.includes(c);return '<button style="--deal-index:'+i+'" class="playing-card deal-card '+''+(c.joker?'joker':red(c.s)?'red':'')+'" onclick="playCard('+handOwner+','+i+')" '+(!handCanPlay||!allowed?'disabled':'')+'>'+(c.joker?'🃏':c.r+c.s)+'<span style="font-size:12px">'+(c.joker?'JOKER':c.s)+'</span></button>'}).join('')||'Раздача закончена';
+ document.getElementById('hand').innerHTML=activeHand.map((c,i)=>{const allowed=legalNow.includes(c),disabled=!handCanPlay||!allowed;return cardHTML(c,disabled).replace('<button ','<button style="--deal-index:'+i+'" class="deal-card '+(c.joker?'joker':red(c.s)?'red':'')+'" onclick="playCard('+handOwner+','+i+')" ')}).join('')||(bidding?'Карты игрока не найдены — начните новую раздачу.':'Раздача закончена');
  document.querySelector('#game h3:nth-of-type(2)').textContent=bidding?(mode==='pairs'?'Карты игрока '+(bidTurn+1)+' для заказа':'Ваши карты для заказа'):(mode==='pairs'?'Карты игрока '+(turn+1)+' — выберите карту для хода':'Ваши карты (видны только вам)');
  syncTurnClock();saveGameState();
 }
