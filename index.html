@@ -45,43 +45,40 @@ function showBid(){let count=roundsPlan[round-1];document.getElementById('bidLab
 function submitBid(){let count=roundsPlan[round-1];bids[bidTurn]=Math.max(0,Math.min(count,+document.getElementById('bidValue').value));if(mode==='pairs'){bidCount++;if(bidCount<4){bidTurn=(bidTurn+1)%4;showBid();return}}if(mode==='bots'){for(let i=1;i<4;i++)bids[i]=estimate(players[i].hand)}let bidNotice='';if(bids.reduce((a,b)=>a+b,0)===count){let before=bids[dealer];bids[dealer]=(bids[dealer]+1)%(count+1);bidNotice=' Сумма заказов совпала с числом взяток, поэтому заказ сдающего '+names[dealer]+' автоматически изменён с '+before+' на '+bids[dealer]+'.'}document.getElementById('bidding').classList.add('hidden');bidding=false;turn=(dealer+1)%4;document.getElementById('message').textContent='Заказы сделаны. Начинается игра!'+bidNotice;render();if(mode==='bots'&&turn!==0)setTimeout(botTurn,550)}
 function newDeal(){document.getElementById('scorePanel').classList.add('hidden');if(round>0&&!done){document.getElementById('message').textContent='Сначала завершите текущую раздачу — её очки ещё не начислены.';return}let next=round>=24?'Новый турнир':'Раздача '+(round+1)+'/24 — '+roundsPlan[round]+' карт';document.getElementById('start').classList.remove('hidden');document.getElementById('game').classList.add('hidden');document.querySelector('#start h2').textContent=next}
 function estimate(hand){
- const count=hand.length;
- if(!count)return 0;
- // Монте-Карло: случайно распределяем неизвестные карты между тремя соперниками.
- const key=c=>c.joker?'J'+c.id:c.s+c.r;
- const held=new Set(hand.map(key));
- const unseen=makeDeck().filter(c=>!held.has(key(c)));
- const samples=180,probabilities=new Array(count).fill(0);
- for(let sample=0;sample<samples;sample++){
-  const pool=unseen.slice();
-  for(let i=pool.length-1;i>0;i--){
-   const j=Math.floor(Math.random()*(i+1));
-   [pool[i],pool[j]]=[pool[j],pool[i]];
-  }
-  const opponents=[pool.slice(0,count),pool.slice(count,count*2),pool.slice(count*2,count*3)];
-  for(let ci=0;ci<count;ci++){
-   const card=hand[ci];
-   let safe=true;
-   if(card.joker){
-    // Старший джокер может выиграть, только если второй джокер не у соперника.
-    safe=!opponents.some(h=>h.some(x=>x.joker));
-   }else{
-    const isTrump=trump!=='none'&&card.s===trump;
-    for(const opp of opponents){
-     const follows=opp.filter(x=>!x.joker&&x.s===card.s);
-     if(follows.length){
-      if(follows.some(x=>value(x)>value(card))){safe=false;break}
-     }else if(opp.some(x=>x.joker)||(!isTrump&&trump!=='none'&&opp.some(x=>!x.joker&&x.s===trump))){
-      // Если масти нет, соперник может перебить козырем или джокером.
-      safe=false;break;
-     }
-    }
+ const plain=hand.filter(c=>!c.joker),count=hand.length;
+ const lengths=Object.fromEntries(suits.map(s=>[s,plain.filter(c=>c.s===s).length]));
+ const has=(s,r)=>plain.some(c=>c.s===s&&c.r===r);
+ let expected=0,variance=0;
+ for(const s of suits){
+  const cards=plain.filter(c=>c.s===s),len=cards.length,isTrump=trump!=='none'&&s===trump;
+  if(!len)continue;
+  const rankWeight={'A':.88,'K':.52,'Q':.28,'J':.14,'10':.08};
+  cards.forEach(c=>{
+   let w=rankWeight[c.r]||0;
+   if(isTrump)w*=1.22;
+   if(len>=3)w+=({A:.12,K:.14,Q:.13,J:.1}[c.r]||0);
+   if(len===1&&c.r!=='A')w*=.55;
+   if(len===2&&c.r!=='A'&&c.r!=='K')w*=.75;
+   const higherLeft=ranks.filter(r=>value({r})>value(c)).filter(r=>!plain.some(x=>x.s===s&&x.r===r)).length;
+   const unknown=Math.max(1,36-count),opponentCards=3*count;
+   const noHigher=Math.pow(Math.max(0,1-higherLeft/unknown),opponentCards);
+   w*=.35+.65*noHigher;
+   if(!isTrump&&trump!=='none'){
+    const unseenTrump=ranks.filter(r=>!plain.some(x=>x.s===trump&&x.r===r)).length;
+    const cutRisk=Math.min(.32,(unseenTrump/unknown)*(len===1?.65:len===2?.48:len===3?.3:.18)*opponentCards/3);
+    w*=1-cutRisk;
    }
-   if(safe)probabilities[ci]++;
-  }
+   expected+=w;
+   variance+=w*(1-w);
+  });
+  if(isTrump){expected+=Math.max(0,len-2)*.22;variance+=.12*len}
  }
- const expected=probabilities.reduce((sum,n)=>sum+n/samples,0);
- return Math.max(0,Math.min(count,Math.round(expected-.08)));
+ const jokers=hand.filter(c=>c.joker).length;
+ expected+=jokers*.88;variance+=jokers*.18;
+ const confidence=count<=2?.9:count<=5?.78:.68;
+ expected=expected*confidence+(count/4)*(1-confidence);
+ const risk=variance>.9?.18:variance>.45?.1:0;
+ return Math.max(0,Math.min(count,Math.round(expected-risk)));
 }
 function led(){return trick.length?(trick[0].card.joker?trick[0].card.declaredSuit:trick[0].card.s):null}function legalCards(hand){if(!trick.length)return hand;let s=led(),matching=s?hand.filter(c=>!c.joker&&c.s===s):[];if(matching.length)return matching;let ts=hand.filter(c=>!c.joker&&trump!=='none'&&c.s===trump);return ts.length?ts:hand}
 function cardStrength(c){if(c.joker)return (jokerModes[c.id]||'low')==='high'?1000:-100;return (c.s===trump&&trump!=='none'?500:0)+value(c)}
