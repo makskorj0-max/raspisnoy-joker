@@ -668,7 +668,7 @@ function recordCareerTournament(){
   const a=scores[0]+scores[2],b=scores[1]+scores[3];
   if(a>b){careerStats.players[0].wins++;careerStats.players[2].wins++}
   else if(b>a){careerStats.players[1].wins++;careerStats.players[3].wins++}
- }else if(scores[0]>Math.max(scores[1],scores[2],scores[3]))careerStats.players[0].wins++;
+ }else{const top=Math.max(...scores);if(scores.filter(x=>x===top).length===1)careerStats.players[scores.indexOf(top)].wins++;}
  const teamA=scores[0]+scores[2],teamB=scores[1]+scores[3];
  const topScore=Math.max(...scores),topPlayers=scores.filter(x=>x===topScore).length;const winner=mode==='pairs'?(teamA===teamB?'Ничья':teamA>teamB?'Команда 1+3':'Команда 2+4'):(topPlayers>1?'Ничья':scores[0]===topScore?'Вы победили':names[scores.indexOf(topScore)]+' победил(а)');
  careerStats.archive.unshift({date:new Date().toISOString(),mode,rounds:history.length,scores:[...scores],teamScores:mode==='pairs'?[teamA,teamB]:null,winner,accuracy:history.map((_,i)=>[0,1,2,3].map(p=>history[i].won[p]===history[i].bids[p]))});
