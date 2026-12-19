@@ -272,6 +272,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .score-team-total{display:inline-block;font-variant-numeric:tabular-nums;color:#e5eef9}
 @keyframes score-count-pop{0%{transform:scale(.88);opacity:.55}65%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.score-counter.counting{animation:none}}
+
+/* Счётчик заказанных взяток у каждого игрока */
+.seat-heading{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;font-weight:800;line-height:1.35}
+.bid-counter{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:3px 8px;border:1px solid #b9cce799;border-radius:999px;background:linear-gradient(145deg,#b9cce72b,#6f91b51c);color:#edf5ff;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px #ffffff18,0 0 10px #8fc4ff18}
 </style>
 </head>
 <body><main class="wrap">
@@ -590,7 +594,7 @@ function finish(){
 }
 function render(){
  document.getElementById('turnLabel').textContent=done?'Раздача завершена':turn===0?'Ваш ход':'Ходит '+names[turn];
- document.getElementById('seats').innerHTML=players.map((p,i)=>'<div class="seat '+(turn===i&&!done?'active ':'')+(lastTrickWinner===i?'trick-winner':'')+(collectingTrick&&lastTrickWinner===i?' collecting-stack':'')+'">'+(mode==='pairs'?(i%2===0?'Команда 1+3 · ':'Команда 2+4 · '):'')+names[i]+'<small>Сдающий: '+(dealer===i?'да':'нет')+' • Заявка: '+bids[i]+' • Взятки: <b class="trick-count">'+tricksWon[i]+'</b> • Карты: '+p.hand.length+'</small>'+(i!==0&&p.hand.length&&!done?'<div class="bee-back-stack" aria-label="Карты рубашкой вверх">'+Array.from({length:Math.min(p.hand.length,5)},()=>'<span class="bee-back" aria-hidden="true"></span>').join('')+'</div>':'')+'</div>').join('');
+ document.getElementById('seats').innerHTML=players.map((p,i)=>'<div class="seat '+(turn===i&&!done?'active ':'')+(lastTrickWinner===i?'trick-winner':'')+(collectingTrick&&lastTrickWinner===i?' collecting-stack':'')+'"><div class="seat-heading">'+(mode==='pairs'?(i%2===0?'Команда 1+3 · ':'Команда 2+4 · '):'')+names[i]+'<span class="bid-counter" title="Заказано взяток">🎯 '+bids[i]+'</span></div><small>Сдающий: '+(dealer===i?'да':'нет')+' • Взятки: <b class="trick-count">'+tricksWon[i]+'</b> • Карты: '+p.hand.length+'</small>'+(i!==0&&p.hand.length&&!done?'<div class="bee-back-stack" aria-label="Карты рубашкой вверх">'+Array.from({length:Math.min(p.hand.length,5)},()=>'<span class="bee-back" aria-hidden="true"></span>').join('')+'</div>':'')+'</div>').join('');
  document.getElementById('trick').classList.toggle('collecting',collectingTrick);
  const lastButton=document.getElementById('lastTrickButton');if(lastButton)lastButton.disabled=lastTrick.length!==4;
   document.getElementById('trick').innerHTML=Array.from({length:4},(_,i)=>{let t=trick.find(x=>x.player===i);return '<div class="played">'+names[i]+'<br>'+(t?cardHTML(t.card,true,trick[trick.length-1]===t):'ожидает')+'</div>'}).join('');
