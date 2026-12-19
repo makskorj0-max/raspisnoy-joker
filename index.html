@@ -487,7 +487,7 @@ function estimate(hand){
 function led(){return trick.length?(trick[0].card.joker?trick[0].card.declaredSuit:trick[0].card.s):null}function legalCards(hand){if(!trick.length)return hand;let s=led(),matching=s?hand.filter(c=>!c.joker&&c.s===s):[];if(matching.length)return matching;let ts=hand.filter(c=>!c.joker&&trump!=='none'&&c.s===trump);return ts.length?ts:hand}
 function cardStrength(c){if(c.joker)return (jokerModes[c.id]||'low')==='high'?1000:-100;return (c.s===trump&&trump!=='none'?500:0)+value(c)}
 function chooseJoker(c,p){if(mode==='pairs'||p===0){let m=prompt(names[p]+', джокер: high — старший, low — младший','high');jokerModes[c.id]=(m||'high').toLowerCase()==='low'?'low':'high';if(!trick.length){let s=prompt('Масть для выхода джокером: ♠ ♥ ♦ ♣','♠');c.declaredSuit=suits.includes(s)?s:'♠'}}else{jokerModes[c.id]=(bids[p]-tricksWon[p]>0?'high':'low');if(!trick.length)c.declaredSuit=players[p].hand.filter(x=>!x.joker).sort((a,b)=>value(b)-value(a))[0]?.s||'♠'}}
-function playCard(i,idx){if(bidding||done||collectingTrick||trick.length>=4||i!==turn||(mode==='bots'&&turn!==0))return;stopTurnClock();timerRemainingMs=15000;let c=players[i].hand[idx];if(!legalCards(players[i].hand).includes(c))return;if(c.joker)chooseJoker(c,i);recordVoid(i,c);players[i].hand.splice(idx,1);trick.push({player:i,card:c});playedThisRound.push(c);playSound("card");turn=(i+1)%4;render();if(trick.length===4)scheduleGameAction(resolveTrick,650);else if(mode==='bots'&&turn!==0)scheduleGameAction(botTurn,550)}
+function playCard(i,idx){if(bidding||done||collectingTrick||trick.length>=4||i!==turn||(mode==='bots'&&turn!==0))return;stopTurnClock();timerRemainingMs=15000;let c=players[i].hand[idx];if(!legalCards(players[i].hand).includes(c))return;if(c.joker)chooseJoker(c,i);recordVoid(i,c);players[i].hand.splice(idx,1);trick.push({player:i,card:c});playedThisRound.push(c);playSound("card");turn=(i+1)%4;render();if(trick.length===4)scheduleGameAction(resolveTrick,650);else if(mode==='bots'&&turn!==0)scheduleBotTurn(550)}
 function playedCards(){return playedThisRound}
 function recordVoid(player,card){
  if(!trick.length)return;
@@ -626,7 +626,7 @@ function completeTrickCollection(win){
  if(players[0].hand.length===0){finish();return}
  render();
  scheduleGameAction(()=>{if(lastTrickWinner===win){lastTrickWinner=-1;render()}},1450);
- if(mode==='bots'&&turn!==0)scheduleGameAction(botTurn,650);
+ if(mode==='bots'&&turn!==0)scheduleBotTurn(650);
 }
 function scoreRound(i){
  const count=roundsPlan[round-1],won=tricksWon[i],bid=bids[i];
@@ -805,7 +805,7 @@ function animateScoreCounters(root){
  });
 }
 function pauseGame(){if(paused||done||collectingTrick)return;paused=true;document.getElementById('pauseRound').textContent='Раздача '+round+'/24';document.getElementById('pauseScore').textContent='Ваш счёт: '+(mode==='pairs'?(scores[0]+scores[2])+' : '+(scores[1]+scores[3]):scores[0])+' очков';document.getElementById('pauseScreen').classList.remove('hidden');saveGameState()}
-function resumeGame(){if(!paused)return;paused=false;document.getElementById('pauseScreen').classList.add('hidden');render();saveGameState();if(trick.length===4)scheduleGameAction(resolveTrick,250);else if(!bidding&&mode==='bots'&&turn!==0)scheduleGameAction(botTurn,350)}
+function resumeGame(){if(!paused)return;paused=false;document.getElementById('pauseScreen').classList.add('hidden');render();saveGameState();if(trick.length===4)scheduleGameAction(resolveTrick,250);else if(!bidding&&mode==='bots'&&turn!==0)scheduleBotTurn(350)}
 function exitToMenu(){document.getElementById('pauseActions').classList.add('hidden');document.getElementById('exitConfirm').classList.remove('hidden')}function cancelExitToMenu(){document.getElementById('exitConfirm').classList.add('hidden');document.getElementById('pauseActions').classList.remove('hidden')}function confirmExitToMenu(){if(!paused)pauseGame();document.getElementById('pauseScreen').classList.add('hidden');document.getElementById('game').classList.add('hidden');document.getElementById('start').classList.remove('hidden');document.querySelector('#start h2').textContent='Режим игры';refreshResumeBox()}function resetGame(){discardSavedGame();scores=[0,0,0,0];round=0;history=[];setCorrect=[0,0,0,0];setHigh=[0,0,0,0];careerRecorded=false;syncModeLock();hideScores();newDeal();renderHistory()}
 refreshResumeBox();
 window.addEventListener('pagehide',saveGameState);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGameState()});
