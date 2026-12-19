@@ -5,6 +5,13 @@ plugins {
 android {
     namespace = "ru.makskorj0.raspisnoyjoker"
     compileSdk = 35
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
     defaultConfig {
         applicationId = "ru.makskorj0.raspisnoyjoker"
         minSdk = 23
