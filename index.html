@@ -109,6 +109,7 @@ select{background:#10291e;color:var(--cream);border:1px solid #d5bd7977;border-r
 
 .sound-setting{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:10px 12px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff08}.sound-setting label{display:flex;align-items:center;gap:8px;color:#f6d889;font-weight:bold}.sound-setting input{accent-color:#d5ad59;width:17px;height:17px}.sound-setting small{color:#b9b19e;font-size:11px}
 
+.history-hint{padding:9px 11px;color:#bdcde0;font-size:12px;border-bottom:1px solid #dce8f722}.deal-history-table{min-width:820px}.deal-history-table th{white-space:nowrap}.deal-history-player{min-width:125px;text-align:left!important;vertical-align:top;line-height:1.55}.deal-history-player>span{display:block;font-size:12px}.deal-history-player>span:first-child{color:#bdcde0}.deal-history-total{margin-top:3px;padding-top:3px;border-top:1px solid #dce8f722;font-weight:bold;color:#e6effb}.deal-history-result{display:block;margin-top:3px;color:#bdcde0;font-size:10px}.deal-history-player small{font-size:10px;color:#bdcde0}
 /* Тема 2 — Ночной клуб: тёмно-синее сукно и серебристые акценты */
 :root{--gold:#d8e3f2;--cream:#edf3fb;--green:#09182b;--felt:#102d50;--felt-light:#31577f}
 body{background:radial-gradient(ellipse at 50% 0%,#294d76 0%,#102744 48%,#050d19 100%);background-attachment:fixed;color:var(--cream)}
@@ -614,7 +615,19 @@ function toggleLastTrick(show){
   panel.classList.remove('hidden');
  }else panel.classList.add('hidden');
 }
-function renderHistory(){let el=document.getElementById('history');if(!history.length){el.textContent='Сыгранных раздач пока нет.';return}el.innerHTML='<table class="scores"><tr><th>Раздача</th><th>Карт</th><th>Козырь</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr>'+history.map(x=>'<tr><td>'+x.round+'/24</td><td>'+x.count+'</td><td>'+x.trump+'</td>'+x.scores.map((s,i)=>'<td>'+s+' <small>(раздача '+((x.gained[i]>=0?'+':'')+x.gained[i])+(x.bonus&&x.bonus[i]?' • бонус серии +'+x.bonus[i]:'')+')</small></td>').join('')+'</tr>').join('')+'</table>'}
+function renderHistory(){
+ const el=document.getElementById('history');if(!el)return;
+ if(!history.length){el.textContent='Сыгранных раздач пока нет.';return}
+ const rows=history.slice().reverse().map(x=>{
+  const cells=x.scores.map((total,i)=>{
+   const bid=x.bids?.[i]??'—',won=x.won?.[i]??'—',points=x.gained?.[i]??0,bonus=x.bonus?.[i]||0;
+   const result=Number(won)===Number(bid)?'Заявка выполнена':Number(won)>Number(bid)?'Перебор':'Не выполнена';
+   return '<td class="deal-history-player"><span>Заказ: <b>'+bid+'</b></span><span>Взято: <b>'+won+'</b></span><span>Очки: <b>'+(points>=0?'+':'')+points+'</b>'+(bonus?' <small>(бонус +'+bonus+')</small>':'')+'</span><span class="deal-history-total">Итого: '+total+'</span><small class="deal-history-result">'+result+'</small></td>';
+  }).join('');
+  return '<tr><td><b>'+x.round+'/24</b></td><td>'+x.count+'</td><td>'+x.trump+'</td>'+cells+'</tr>';
+ }).join('');
+ el.innerHTML='<div class="history-hint">Новые раздачи показаны сверху. В каждой ячейке — заказ, взятки и очки игрока.</div><table class="scores archive-table deal-history-table"><thead><tr><th>Раздача</th><th>Карт</th><th>Козырь</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table>';
+}
 
 function recordCareerTournament(){
  if(careerRecorded)return;
