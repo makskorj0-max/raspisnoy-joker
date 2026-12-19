@@ -376,7 +376,7 @@ function readSavedGame(){
  try{
   const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
   if(!s||s.version!==1||!['bots','pairs'].includes(s.mode)||!Number.isInteger(s.round)||s.round<1||s.round>24)return null;
-  const fourNumbers=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite);
+  const fourNumbers=a=>Array.isArray(a)&&a.length===4&&a.every(x=>Number.isInteger(x)&&x>=0);
   const validCard=c=>!!c&&typeof c==='object'&&(c.joker?c.s==='JOKER'&&Number.isInteger(c.id)&&c.id>=1&&c.id<=2:c.joker!==true&&suits.includes(c.s)&&ranks.includes(c.r));
   if(!Array.isArray(s.players)||s.players.length!==4||!s.players.every(p=>p&&Array.isArray(p.hand)&&p.hand.every(validCard)))return null;
   if(!Array.isArray(s.trick)||s.trick.length>4||!s.trick.every(x=>x&&Number.isInteger(x.player)&&x.player>=0&&x.player<4&&validCard(x.card)))return null;
@@ -389,7 +389,8 @@ function readSavedGame(){
   if(s.bidding!==true&&s.bidding!==false||s.done!==true&&s.done!==false)return null;
   if(!Number.isInteger(s.bidTurn)||s.bidTurn<0||s.bidTurn>3||!Number.isInteger(s.bidCount)||s.bidCount<0||s.bidCount>4)return null;
   if(s.playedThisRound.some(c=>!validCard(c)))return null;
-  if(s.collectingTrick===true&&(!Array.isArray(s.lastTrick)||s.lastTrick.length!==4||!Number.isInteger(s.lastTrickWinner)||s.lastTrickWinner<0||s.lastTrickWinner>3))return null;
+  if(s.roundPoints!==undefined&&!fourNumbers(s.roundPoints)||s.setCorrect!==undefined&&!fourNumbers(s.setCorrect)||s.setHigh!==undefined&&!fourNumbers(s.setHigh))return null;
+  if(s.collectingTrick===true&&(!Array.isArray(s.lastTrick)||s.lastTrick.length!==4||!s.lastTrick.every(x=>x&&Number.isInteger(x.player)&&x.player>=0&&x.player<4&&validCard(x.card))||!Number.isInteger(s.lastTrickWinner)||s.lastTrickWinner<0||s.lastTrickWinner>3))return null;
   return s;
  }catch(e){return null}
 }
