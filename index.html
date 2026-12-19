@@ -384,7 +384,9 @@ function readSavedGame(){
   if(!Number.isInteger(s.turn)||s.turn<0||s.turn>3||!Number.isInteger(s.dealer)||s.dealer<0||s.dealer>3)return null;
   if(!suits.includes(s.trump)&&s.trump!=='none')return null;
   if(!Array.isArray(s.names)||s.names.length!==4||!s.names.every(n=>typeof n==='string'))return null;
-  if(!Array.isArray(s.history)||!Array.isArray(s.playedThisRound))return null;
+  if(!Array.isArray(s.history)||s.history.length!==s.round-1||!Array.isArray(s.playedThisRound))return null;
+  const validHistory=s.history.every((h,i)=>h&&h.round===i+1&&h.count===roundsPlan[i]&&(suits.includes(h.trump)||h.trump==='none')&&fourNumbers(h.bids)&&fourNumbers(h.won)&&fourNumbers(h.gained)&&fourNumbers(h.bonus)&&fourNumbers(h.scores)&&h.bids.every(x=>x<=h.count)&&h.won.every(x=>x<=h.count));
+  if(!validHistory)return null;
   if(!Array.isArray(s.voidThisRound)||s.voidThisRound.length!==4||!s.voidThisRound.every(a=>Array.isArray(a)&&a.every(x=>suits.includes(x))))return null;
   if(s.bidding!==true&&s.bidding!==false||s.done!==true&&s.done!==false)return null;
   if(!Number.isInteger(s.bidTurn)||s.bidTurn<0||s.bidTurn>3||!Number.isInteger(s.bidCount)||s.bidCount<0||s.bidCount>4)return null;
@@ -393,6 +395,9 @@ function readSavedGame(){
   const allCurrentCards=s.players.flatMap(p=>p.hand).concat(s.playedThisRound);
   if(allCurrentCards.length!==roundsPlan[s.round-1]*4||new Set(allCurrentCards.map(cardKey)).size!==allCurrentCards.length)return null;
   if(s.trick.length>s.playedThisRound.length)return null;
+  const completedTricks=s.tricksWon.reduce((a,b)=>a+b,0);
+  if(s.collectingTrick===true?completedTricks*4!==s.playedThisRound.length:completedTricks*4+s.trick.length!==s.playedThisRound.length)return null;
+  if(s.bidding&&(s.playedThisRound.length!==0||s.trick.length!==0||completedTricks!==0))return null;
   const recentCards=s.playedThisRound.slice(-s.trick.length);
   if(s.trick.some((x,i)=>cardKey(x.card)!==cardKey(recentCards[i])))return null;
   if(s.roundPoints!==undefined&&!fourNumbers(s.roundPoints)||s.setCorrect!==undefined&&!fourNumbers(s.setCorrect)||s.setHigh!==undefined&&!fourNumbers(s.setHigh))return null;
