@@ -575,9 +575,10 @@ function resolveTrick(){
 }
 function completeTrickCollection(win){
  if(!collectingTrick)return;
- trick=[];collectingTrick=false;render();
- scheduleGameAction(()=>{if(lastTrickWinner===win){lastTrickWinner=-1;render()}},1450);
+ trick=[];collectingTrick=false;
  if(players[0].hand.length===0){finish();return}
+ render();
+ scheduleGameAction(()=>{if(lastTrickWinner===win){lastTrickWinner=-1;render()}},1450);
  if(mode==='bots'&&turn!==0)scheduleGameAction(botTurn,650);
 }
 function scoreRound(i){
