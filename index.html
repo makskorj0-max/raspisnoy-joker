@@ -349,12 +349,12 @@ let careerStats=loadCareerStats(),careerRecorded=false;
 const SAVE_KEY='rjCurrentGame';
 function stopTurnClock(preserve=false){if(turnClockInterval!==null){if(preserve)timerRemainingMs=Math.max(0,turnDeadline-Date.now());clearInterval(turnClockInterval);turnClockInterval=null}clockPlayer=-1}
 function syncTurnClock(){
- const active=!paused&&!bidding&&!done&&!collectingTrick&&players[turn]?.hand?.length&&trick.length<4;
+ const active=!bidding&&!done&&!collectingTrick&&players[turn]?.hand?.length&&trick.length<4;
  if(!active){stopTurnClock(!paused);return}
  if(clockPlayer!==turn||turnClockInterval===null){
   stopTurnClock();clockPlayer=turn;turnDeadline=Date.now()+(timerRemainingMs>0?timerRemainingMs:15000);timerRemainingMs=15000;
   turnClockInterval=setInterval(()=>{
-   if(paused||bidding||done||collectingTrick||turn!==clockPlayer){stopTurnClock(true);return}
+   if(bidding||done||collectingTrick||turn!==clockPlayer){stopTurnClock(true);return}
    const left=Math.max(0,turnDeadline-Date.now()),seconds=Math.ceil(left/1000);
    const label=document.getElementById('turnClockLabel'+clockPlayer),fill=document.getElementById('turnClockFill'+clockPlayer),clock=document.getElementById('turnClock'+clockPlayer);
    if(label)label.textContent=seconds+' сек.';
@@ -364,7 +364,7 @@ function syncTurnClock(){
   },100);
  }
 }
-function scheduleGameAction(fn,delay){const id=setTimeout(()=>{gameTimers=gameTimers.filter(x=>x!==id);if(!paused)fn()},delay);gameTimers.push(id);return id}
+function scheduleGameAction(fn,delay){const id=setTimeout(()=>{gameTimers=gameTimers.filter(x=>x!==id);fn()},delay);gameTimers.push(id);return id}
 function clearGameActions(){gameTimers.forEach(clearTimeout);gameTimers=[]}
 function saveGameState(){
  if(!round||!players.length)return;
@@ -439,7 +439,7 @@ function estimate(hand){
 function led(){return trick.length?(trick[0].card.joker?trick[0].card.declaredSuit:trick[0].card.s):null}function legalCards(hand){if(!trick.length)return hand;let s=led(),matching=s?hand.filter(c=>!c.joker&&c.s===s):[];if(matching.length)return matching;let ts=hand.filter(c=>!c.joker&&trump!=='none'&&c.s===trump);return ts.length?ts:hand}
 function cardStrength(c){if(c.joker)return (jokerModes[c.id]||'low')==='high'?1000:-100;return (c.s===trump&&trump!=='none'?500:0)+value(c)}
 function chooseJoker(c,p){if(p===0){let m=prompt('Джокер: high — старший, low — младший','high');jokerModes[c.id]=(m||'high').toLowerCase()==='low'?'low':'high';if(!trick.length){let s=prompt('Масть для выхода джокером: ♠ ♥ ♦ ♣','♠');c.declaredSuit=suits.includes(s)?s:'♠'}}else{jokerModes[c.id]=(bids[p]-tricksWon[p]>0?'high':'low');if(!trick.length)c.declaredSuit=players[p].hand.filter(x=>!x.joker).sort((a,b)=>value(b)-value(a))[0]?.s||'♠'}}
-function playCard(i,idx){if(paused||bidding||done||collectingTrick||trick.length>=4||i!==turn||(mode==='bots'&&turn!==0))return;stopTurnClock();timerRemainingMs=15000;let c=players[i].hand[idx];if(!legalCards(players[i].hand).includes(c))return;if(c.joker)chooseJoker(c,i);recordVoid(i,c);players[i].hand.splice(idx,1);trick.push({player:i,card:c});playedThisRound.push(c);playSound("card");turn=(i+1)%4;render();if(trick.length===4)scheduleGameAction(resolveTrick,650);else if(mode==='bots'&&turn!==0)scheduleGameAction(botTurn,550)}
+function playCard(i,idx){if(bidding||done||collectingTrick||trick.length>=4||i!==turn||(mode==='bots'&&turn!==0))return;stopTurnClock();timerRemainingMs=15000;let c=players[i].hand[idx];if(!legalCards(players[i].hand).includes(c))return;if(c.joker)chooseJoker(c,i);recordVoid(i,c);players[i].hand.splice(idx,1);trick.push({player:i,card:c});playedThisRound.push(c);playSound("card");turn=(i+1)%4;render();if(trick.length===4)scheduleGameAction(resolveTrick,650);else if(mode==='bots'&&turn!==0)scheduleGameAction(botTurn,550)}
 function playedCards(){return playedThisRound}
 function recordVoid(player,card){
  if(!trick.length)return;
@@ -486,7 +486,7 @@ function likelySafe(card){
  return threatScore(card)<.12;
 }
 function botTurn(){
- if(paused||done||bidding||trick.length>=4||turn===0)return;
+ if(done||bidding||trick.length>=4||turn===0)return;
  let p=players[turn],legal=legalCards(p.hand),need=bids[turn]-tricksWon[turn],c;
  // Назначаем режим джокера до оценки выигрышных карт: иначе неразыгранный джокер ошибочно считается младшим.
  p.hand.filter(x=>x.joker).forEach(x=>{jokerModes[x.id]=need>0?'high':'low'});
@@ -751,7 +751,7 @@ function animateScoreCounters(root){
   requestAnimationFrame(tick);
  });
 }
-function pauseGame(){if(paused||done||collectingTrick)return;paused=true;timerRemainingMs=turnClockInterval!==null?Math.max(0,turnDeadline-Date.now()):timerRemainingMs;stopTurnClock();clearGameActions();const frozenSeconds=Math.ceil(timerRemainingMs/1000);for(let i=0;i<4;i++){const label=document.getElementById('turnClockLabel'+i),fill=document.getElementById('turnClockFill'+i);if(label&&i===turn)label.textContent=frozenSeconds+' сек. · пауза';if(fill&&i===turn)fill.style.width=(timerRemainingMs/15000*100)+'%'}document.getElementById('pauseRound').textContent='Раздача '+round+'/24';document.getElementById('pauseScore').textContent='Ваш счёт: '+(mode==='pairs'?(scores[0]+scores[2])+' : '+(scores[1]+scores[3]):scores[0])+' очков';document.getElementById('pauseScreen').classList.remove('hidden');saveGameState()}
+function pauseGame(){if(paused||done||collectingTrick)return;paused=true;document.getElementById('pauseRound').textContent='Раздача '+round+'/24';document.getElementById('pauseScore').textContent='Ваш счёт: '+(mode==='pairs'?(scores[0]+scores[2])+' : '+(scores[1]+scores[3]):scores[0])+' очков';document.getElementById('pauseScreen').classList.remove('hidden');saveGameState()}
 function resumeGame(){if(!paused)return;paused=false;document.getElementById('pauseScreen').classList.add('hidden');render();saveGameState();if(trick.length===4)scheduleGameAction(resolveTrick,250);else if(!bidding&&mode==='bots'&&turn!==0)scheduleGameAction(botTurn,350)}
 function exitToMenu(){if(!paused)pauseGame();document.getElementById('pauseScreen').classList.add('hidden');document.getElementById('game').classList.add('hidden');document.getElementById('start').classList.remove('hidden');document.querySelector('#start h2').textContent='Режим игры';refreshResumeBox()}function resetGame(){discardSavedGame();scores=[0,0,0,0];round=0;history=[];setCorrect=[0,0,0,0];setHigh=[0,0,0,0];hideScores();newDeal();renderHistory()}
 refreshResumeBox();
