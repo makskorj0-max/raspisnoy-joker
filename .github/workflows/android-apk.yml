@@ -2,9 +2,8 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - "android-app/**"
-      - ".github/workflows/android-apk.yml"
+    branches:
+      - main
 jobs:
   build:
     runs-on: ubuntu-latest
