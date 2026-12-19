@@ -216,6 +216,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .seat.trick-winner{position:relative;border-color:#a9dcff!important;background:linear-gradient(145deg,#65baff35,#ffffff0c)!important;animation:winner-seat-pulse 1.15s ease-out both;transform:translateY(-3px)}
 .seat.trick-winner::after{content:'🏆 ВЗЯТКА';display:block;margin:7px auto 0;padding:3px 8px;width:max-content;border-radius:20px;background:#173b60;border:1px solid #8bd5ff99;color:#d9efff;font-size:10px;font-weight:900;letter-spacing:1px;text-shadow:0 0 8px #8bd5ff88;box-shadow:0 0 12px #4baaff66}
 @media(prefers-reduced-motion:reduce){.seat.trick-winner{animation:none}}
+
+/* Финал турнира: конфетти и вспышки фейерверка */
+.celebration-effects{position:fixed;inset:0;z-index:80;overflow:hidden;pointer-events:none;contain:strict}
+.celebration-piece{position:absolute;top:-24px;left:var(--x);width:var(--w);height:var(--h);border-radius:2px;background:hsl(var(--hue) 92% 68%);opacity:0;box-shadow:0 0 9px hsl(var(--hue) 95% 65% / .65);animation:celebration-fall var(--duration) cubic-bezier(.18,.62,.48,1) var(--delay) both}
+.celebration-piece:nth-child(3n){border-radius:50%;width:7px;height:7px}
+@keyframes celebration-fall{0%{opacity:0;transform:translate3d(0,-5vh,0) rotate(0)}8%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate3d(var(--drift),110vh,0) rotate(var(--spin))}}
+.celebration-burst{position:absolute;left:var(--x);top:var(--y);width:8px;height:8px;border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0 5%,#9bd8ff 12%,#397fe9 30%,transparent 72%);filter:drop-shadow(0 0 12px #80caff);animation:firework-burst 1.35s ease-out var(--delay) both}
+.celebration-burst:before{content:'';position:absolute;inset:-3px;border-radius:50%;background:radial-gradient(circle,#fff 0 1px,transparent 2px);box-shadow:0 -38px #8bd5ff,27px -27px #fff,38px 0 #7bbcff,27px 27px #fff,0 38px #8bd5ff,-27px 27px #fff,-38px 0 #7bbcff,-27px -27px #fff;animation:firework-rays 1.35s ease-out var(--delay) both}
+@keyframes firework-burst{0%{opacity:0;transform:scale(.1)}12%{opacity:1}75%{opacity:.9}100%{opacity:0;transform:scale(1.7)}}
+@keyframes firework-rays{0%{transform:scale(.12);opacity:0}18%{opacity:1}100%{transform:scale(1.35);opacity:0}}
+@media(prefers-reduced-motion:reduce){.celebration-piece,.celebration-burst,.celebration-burst:before{animation:none!important;display:none!important}}
 </style>
 </head>
 <body><main class="wrap">
@@ -580,6 +591,8 @@ function renderTournamentSummary(){
  }else{
   rows=scores.map((score,i)=>({name:names[i],score})).sort((x,y)=>y.score-x.score).map((x,i)=>'<tr><td class="final-place">'+(i+1)+'</td><td>'+x.name+'</td><td>'+x.score+' очк.</td></tr>').join('');
  }
+ const confetti=Array.from({length:44},(_,i)=>'<i class="celebration-piece" style="--x:'+((i*37)%100)+'%;--w:'+((i%4)+4)+'px;--h:'+((i%3)+7)+'px;--hue:'+((i*47)%360)+';--delay:'+((i%11)*.075)+'s;--duration:'+(3.8+(i%5)*.42)+'s;--drift:'+(((i*19)%180)-90)+'px;--spin:'+((i%2?1:-1)*(360+(i%4)*180))+'deg"></i>').join('');
+ const effects='<div class="celebration-effects" aria-hidden="true">'+confetti+'<i class="celebration-burst" style="--x:22%;--y:28%;--delay:.15s"></i><i class="celebration-burst" style="--x:76%;--y:24%;--delay:.65s"></i><i class="celebration-burst" style="--x:51%;--y:42%;--delay:1.05s"></i></div>';
  el.innerHTML='<div class="tournament-kicker">Все 24 раздачи сыграны</div><div class="tournament-crown">'+(tied?'🏆':'👑')+'</div><h2>Турнир завершён!</h2><div class="tournament-winner">'+winner+'</div><div class="tournament-subtitle">'+(pair?'Итоговый счёт команд':'Итоговая таблица игроков')+'</div><table class="final-standings">'+rows+'</table><div class="tournament-subtitle">Результаты сохранены в статистике и истории турниров на этом устройстве.</div><div class="row final-actions"><button onclick="shareTournamentResult()">Поделиться результатом</button><button class="secondary" onclick="newTournament()">Новый турнир</button></div>';
  el.classList.remove('hidden');
 }
