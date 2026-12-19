@@ -369,7 +369,7 @@ function scheduleGameAction(fn,delay){const id=setTimeout(()=>{gameTimers=gameTi
 function clearGameActions(){gameTimers.forEach(clearTimeout);gameTimers=[]}
 function saveGameState(){
  if(!round||!players.length)return;
- const savedTimerRemainingMs=turnClockInterval!==null?Math.max(0,Math.min(15000,turnDeadline-Date.now())):timerRemainingMs;const state={version:1,mode,names,players,turn,trick,trump,tricksWon,scores,bids,round,done,history,dealer,setCorrect,setHigh,roundPoints,jokerModes,bidding,bidTurn,bidCount,playedThisRound,voidThisRound:voidThisRound.map(s=>Array.from(s)),careerRecorded,paused,timerRemainingMs:savedTimerRemainingMs};
+ const savedTimerRemainingMs=turnClockInterval!==null?Math.max(0,Math.min(15000,turnDeadline-Date.now())):timerRemainingMs;const state={version:1,mode,names,players,turn,trick,trump,tricksWon,scores,bids,round,done,history,dealer,setCorrect,setHigh,roundPoints,jokerModes,bidding,bidTurn,bidCount,playedThisRound,voidThisRound:voidThisRound.map(s=>Array.from(s)),careerRecorded,paused,collectingTrick,lastTrick,lastTrickWinner,timerRemainingMs:savedTimerRemainingMs};
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){}refreshResumeBox();
 }
 function readSavedGame(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return s&&s.version===1&&Array.isArray(s.players)&&s.players.length===4&&Array.isArray(s.scores)&&s.scores.length===4?s:null}catch(e){return null}}
@@ -377,9 +377,9 @@ function refreshResumeBox(){const s=readSavedGame(),box=document.getElementById(
 function discardSavedGame(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}refreshResumeBox()}
 function restoreSavedGame(){
  const s=readSavedGame();if(!s){refreshResumeBox();return}paused=false;clearGameActions();document.getElementById('pauseScreen')?.classList.add('hidden');
- mode=s.mode;if(Array.isArray(s.names)&&s.names.length===4)names=s.names.map(n=>String(n).slice(0,16));names.forEach((n,i)=>{const input=document.getElementById("playerName"+i);if(input)input.value=n});players=s.players;turn=s.turn;trick=s.trick;trump=s.trump;tricksWon=s.tricksWon;scores=s.scores;bids=s.bids;round=s.round;done=s.done;history=s.history||[];dealer=s.dealer;setCorrect=s.setCorrect||[0,0,0,0];setHigh=s.setHigh||[0,0,0,0];roundPoints=s.roundPoints||[0,0,0,0];jokerModes=s.jokerModes||{};bidding=!!s.bidding;bidTurn=s.bidTurn||0;bidCount=s.bidCount||0;playedThisRound=s.playedThisRound||[];voidThisRound=(s.voidThisRound||[[],[],[],[]]).map(a=>new Set(a));careerRecorded=!!s.careerRecorded;timerRemainingMs=Number.isFinite(s.timerRemainingMs)?Math.max(0,Math.min(15000,s.timerRemainingMs)):15000;
+ mode=s.mode;if(Array.isArray(s.names)&&s.names.length===4)names=s.names.map(n=>String(n).slice(0,16));names.forEach((n,i)=>{const input=document.getElementById("playerName"+i);if(input)input.value=n});players=s.players;turn=s.turn;trick=s.trick;trump=s.trump;tricksWon=s.tricksWon;scores=s.scores;bids=s.bids;round=s.round;done=s.done;history=s.history||[];dealer=s.dealer;setCorrect=s.setCorrect||[0,0,0,0];setHigh=s.setHigh||[0,0,0,0];roundPoints=s.roundPoints||[0,0,0,0];jokerModes=s.jokerModes||{};bidding=!!s.bidding;bidTurn=s.bidTurn||0;bidCount=s.bidCount||0;playedThisRound=s.playedThisRound||[];voidThisRound=(s.voidThisRound||[[],[],[],[]]).map(a=>new Set(a));careerRecorded=!!s.careerRecorded;collectingTrick=!!s.collectingTrick;lastTrick=Array.isArray(s.lastTrick)?s.lastTrick:[];lastTrickWinner=Number.isInteger(s.lastTrickWinner)?s.lastTrickWinner:-1;timerRemainingMs=Number.isFinite(s.timerRemainingMs)?Math.max(0,Math.min(15000,s.timerRemainingMs)):15000;
  document.getElementById('mode').value=mode;document.getElementById('trump').value=trump;document.getElementById('start').classList.add('hidden');document.getElementById('game').classList.remove('hidden');document.getElementById('scorePanel').classList.add('hidden');document.getElementById('bidding').classList.toggle('hidden',!bidding);document.getElementById('roundLabel').textContent='Раздача '+round+'/24 • '+roundsPlan[round-1]+' карт';document.getElementById('trumpLabel').textContent='Козырь: '+(trump==='none'?'без козыря':trump);renderHistory();if(bidding)showBid();render();refreshResumeBox();
- if(done){if(round===24)renderTournamentSummary();showScores()}else if(trick.length===4)scheduleGameAction(resolveTrick,350);else if(!bidding&&mode==='bots'&&turn!==0)scheduleGameAction(botTurn,500);
+ if(done){if(round===24)renderTournamentSummary();showScores()}else if(collectingTrick)scheduleGameAction(()=>completeTrickCollection(lastTrickWinner),850);else if(trick.length===4)scheduleGameAction(resolveTrick,350);else if(!bidding&&mode==='bots'&&turn!==0)scheduleGameAction(botTurn,500);
 }
 const red=s=>s==='♥'||s==='♦';function makeDeck(){let d=[];for(let s of suits)for(let r of ranks)d.push({s,r});d.push({s:'JOKER',r:'🃏',joker:true,id:1},{s:'JOKER',r:'🃏',joker:true,id:2});return d}
 function value(c){return c.joker?0:ranks.indexOf(c.r)+1}function sortHand(hand){return hand.sort((a,b)=>{if(a.joker)return b.joker?0:1;if(b.joker)return -1;let si=suits.indexOf(a.s)-suits.indexOf(b.s);return si||value(b)-value(a)})}function cardHTML(c,disabled=false,flip=false){
@@ -571,12 +571,14 @@ function resolveTrick(){
  document.getElementById("message").textContent=names[win]+' взял(а) взятку!';
  announceVoice(mode==='bots'?(win===0?'Взятка ваша!':'Взятка не ваша. '+names[win]+' забирает её.'):(names[win]+' забирает взятку.'));
  collectingTrick=true;turn=win;render();aimTrickCardsAtWinner(win);
- setTimeout(()=>{
-  trick=[];collectingTrick=false;render();
-  setTimeout(()=>{if(lastTrickWinner===win){lastTrickWinner=-1;render()}},1450);
-  if(players[0].hand.length===0){finish();return}
-  if(mode==='bots'&&turn!==0)scheduleGameAction(botTurn,650);
- },850);
+ scheduleGameAction(()=>completeTrickCollection(win),850);
+}
+function completeTrickCollection(win){
+ if(!collectingTrick)return;
+ trick=[];collectingTrick=false;render();
+ scheduleGameAction(()=>{if(lastTrickWinner===win){lastTrickWinner=-1;render()}},1450);
+ if(players[0].hand.length===0){finish();return}
+ if(mode==='bots'&&turn!==0)scheduleGameAction(botTurn,650);
 }
 function scoreRound(i){
  const count=roundsPlan[round-1],won=tricksWon[i],bid=bids[i];
