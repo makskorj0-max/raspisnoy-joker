@@ -204,10 +204,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 /* Взятка собирается в центр стола и уходит победителю */
 @keyframes trick-gather{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0);filter:brightness(1)}38%{opacity:1;transform:translate(var(--gather-x),var(--gather-y)) scale(1.12) rotate(var(--gather-rot));filter:brightness(1.25) drop-shadow(0 0 10px #8bd5ff)}78%{opacity:.9;transform:translate(var(--gather-x),var(--gather-y)) scale(.72) rotate(var(--gather-rot));filter:brightness(1.35)}100%{opacity:0;transform:translate(var(--gather-x),var(--gather-y)) scale(.18) rotate(var(--gather-rot));filter:brightness(1.5)}}
 .table-cards.collecting .played .playing-card{pointer-events:none;animation:trick-gather .82s cubic-bezier(.45,0,.8,.35) both;box-shadow:0 0 20px #63baff99,0 6px 15px #0008}
-.table-cards.collecting .played:nth-child(1) .playing-card{--gather-x:42px;--gather-y:34px;--gather-rot:12deg}
-.table-cards.collecting .played:nth-child(2) .playing-card{--gather-x:-42px;--gather-y:34px;--gather-rot:-12deg}
-.table-cards.collecting .played:nth-child(3) .playing-card{--gather-x:42px;--gather-y:-34px;--gather-rot:-12deg}
-.table-cards.collecting .played:nth-child(4) .playing-card{--gather-x:-42px;--gather-y:-34px;--gather-rot:12deg}
+.table-cards.collecting .played .playing-card{will-change:transform,opacity;transform-origin:center}
 .table-cards.collecting .played{border-color:#8bd5ff55;box-shadow:inset 0 0 24px #398bda22}
 @media(prefers-reduced-motion:reduce){.table-cards.collecting .played .playing-card{animation:none;opacity:0}}
 
@@ -510,6 +507,19 @@ function botTurn(){
 function beats(a,b,s){if(a.joker){let m=jokerModes[a.id]||'low',bm=b.joker?(jokerModes[b.id]||'low'):'';if(m==='high')return bm!=='high';if(b.joker&&bm==='high')return false;if(b.s===trump&&trump!=='none')return false;return false}if(b.joker){if((jokerModes[b.id]||'low')==='high')return false;if(a.s===trump&&trump!=='none')return true;return a.s===s}if(trump!=='none'&&a.s===trump&&b.s!==trump)return true;if(trump!=='none'&&b.s===trump&&a.s!==trump)return false;if(a.s===b.s)return value(a)>value(b);return a.s===s&&b.s!==s}
 function winner(t){let w=0,s=t[0].card.joker?t[0].card.declaredSuit:t[0].card.s;for(let i=1;i<t.length;i++)if(beats(t[i].card,t[w].card,s))w=i;return w}
 let collectingTrick=false,lastTrickWinner=-1,lastTrick=[];
+function aimTrickCardsAtWinner(player){
+ const seat=document.querySelectorAll('#seats .seat')[player];
+ const cards=document.querySelectorAll('#trick .played .playing-card');
+ if(!seat||!cards.length)return;
+ const target=seat.getBoundingClientRect();
+ const tx=target.left+target.width/2,ty=target.top+target.height/2;
+ cards.forEach(card=>{
+  const r=card.getBoundingClientRect();
+  card.style.setProperty('--gather-x',(tx-(r.left+r.width/2))+'px');
+  card.style.setProperty('--gather-y',(ty-(r.top+r.height/2))+'px');
+  card.style.setProperty('--gather-rot',((Math.random()*18)-9)+'deg');
+ });
+}
 function resolveTrick(){
  if(collectingTrick||trick.length!==4)return;
  let w=winner(trick),win=trick[w].player;
@@ -517,7 +527,7 @@ function resolveTrick(){
  tricksWon[win]++;lastTrickWinner=win;playSound("trick");
  document.getElementById("message").textContent=names[win]+' взял(а) взятку!';
  announceVoice(mode==='bots'?(win===0?'Взятка ваша!':'Взятка не ваша. '+names[win]+' забирает её.'):(names[win]+' забирает взятку.'));
- collectingTrick=true;turn=win;render();
+ collectingTrick=true;turn=win;render();aimTrickCardsAtWinner(win);
  setTimeout(()=>{
   trick=[];collectingTrick=false;render();
   setTimeout(()=>{if(lastTrickWinner===win){lastTrickWinner=-1;render()}},1450);
