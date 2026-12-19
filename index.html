@@ -372,7 +372,27 @@ function saveGameState(){
  const savedTimerRemainingMs=turnClockInterval!==null?Math.max(0,Math.min(15000,turnDeadline-Date.now())):timerRemainingMs;const state={version:1,mode,names,players,turn,trick,trump,tricksWon,scores,bids,round,done,history,dealer,setCorrect,setHigh,roundPoints,jokerModes,bidding,bidTurn,bidCount,playedThisRound,voidThisRound:voidThisRound.map(s=>Array.from(s)),careerRecorded,paused,collectingTrick,lastTrick,lastTrickWinner,timerRemainingMs:savedTimerRemainingMs};
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){}refreshResumeBox();
 }
-function readSavedGame(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return s&&s.version===1&&Array.isArray(s.players)&&s.players.length===4&&Array.isArray(s.scores)&&s.scores.length===4?s:null}catch(e){return null}}
+function readSavedGame(){
+ try{
+  const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
+  if(!s||s.version!==1||!['bots','pairs'].includes(s.mode)||!Number.isInteger(s.round)||s.round<1||s.round>24)return null;
+  const fourNumbers=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite);
+  const validCard=c=>!!c&&typeof c==='object'&&(c.joker?c.s==='JOKER'&&Number.isInteger(c.id)&&c.id>=1&&c.id<=2:c.joker!==true&&suits.includes(c.s)&&ranks.includes(c.r));
+  if(!Array.isArray(s.players)||s.players.length!==4||!s.players.every(p=>p&&Array.isArray(p.hand)&&p.hand.every(validCard)))return null;
+  if(!Array.isArray(s.trick)||s.trick.length>4||!s.trick.every(x=>x&&Number.isInteger(x.player)&&x.player>=0&&x.player<4&&validCard(x.card)))return null;
+  if(!fourNumbers(s.scores)||!fourNumbers(s.tricksWon)||!fourNumbers(s.bids))return null;
+  if(!Number.isInteger(s.turn)||s.turn<0||s.turn>3||!Number.isInteger(s.dealer)||s.dealer<0||s.dealer>3)return null;
+  if(!suits.includes(s.trump)&&s.trump!=='none')return null;
+  if(!Array.isArray(s.names)||s.names.length!==4||!s.names.every(n=>typeof n==='string'))return null;
+  if(!Array.isArray(s.history)||!Array.isArray(s.playedThisRound))return null;
+  if(!Array.isArray(s.voidThisRound)||s.voidThisRound.length!==4||!s.voidThisRound.every(a=>Array.isArray(a)&&a.every(x=>suits.includes(x))))return null;
+  if(s.bidding!==true&&s.bidding!==false||s.done!==true&&s.done!==false)return null;
+  if(!Number.isInteger(s.bidTurn)||s.bidTurn<0||s.bidTurn>3||!Number.isInteger(s.bidCount)||s.bidCount<0||s.bidCount>4)return null;
+  if(s.playedThisRound.some(c=>!validCard(c)))return null;
+  if(s.collectingTrick===true&&(!Array.isArray(s.lastTrick)||s.lastTrick.length!==4||!Number.isInteger(s.lastTrickWinner)||s.lastTrickWinner<0||s.lastTrickWinner>3))return null;
+  return s;
+ }catch(e){return null}
+}
 function refreshResumeBox(){const s=readSavedGame(),box=document.getElementById('resumeBox');if(!box)return;box.classList.toggle('hidden',!s);if(s){document.getElementById('resumeInfo').textContent='Турнир: раздача '+s.round+'/24 · '+(s.mode==='pairs'?'игра по парам':'против ботов')+(s.bidding?' · идёт заказ':s.done?' · раздача завершена':' · партия продолжается')+'. Продолжите сохранённую игру или удалите её перед началом новой.';const heading=box.querySelector('strong');if(heading)heading.textContent='⚠️ Найдена сохранённая партия';}}
 function discardSavedGame(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}refreshResumeBox()}
 function restoreSavedGame(){
