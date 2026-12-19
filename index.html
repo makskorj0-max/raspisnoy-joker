@@ -384,7 +384,7 @@ function readSavedGame(){
   if(!Number.isInteger(s.turn)||s.turn<0||s.turn>3||!Number.isInteger(s.dealer)||s.dealer<0||s.dealer>3)return null;
   if(!suits.includes(s.trump)&&s.trump!=='none')return null;
   if(!Array.isArray(s.names)||s.names.length!==4||!s.names.every(n=>typeof n==='string'))return null;
-  if(!Array.isArray(s.history)||s.history.length!==s.round-1||!Array.isArray(s.playedThisRound))return null;
+  if(!Array.isArray(s.history)||s.history.length!==s.round-(s.done?0:1)||!Array.isArray(s.playedThisRound))return null;
   const validHistory=s.history.every((h,i)=>h&&h.round===i+1&&h.count===roundsPlan[i]&&(suits.includes(h.trump)||h.trump==='none')&&fourNumbers(h.bids)&&fourNumbers(h.won)&&fourNumbers(h.gained)&&fourNumbers(h.bonus)&&fourNumbers(h.scores)&&h.bids.every(x=>x<=h.count)&&h.won.every(x=>x<=h.count));
   if(!validHistory)return null;
   if(!Array.isArray(s.voidThisRound)||s.voidThisRound.length!==4||!s.voidThisRound.every(a=>Array.isArray(a)&&a.every(x=>suits.includes(x))))return null;
