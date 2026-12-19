@@ -389,6 +389,12 @@ function readSavedGame(){
   if(s.bidding!==true&&s.bidding!==false||s.done!==true&&s.done!==false)return null;
   if(!Number.isInteger(s.bidTurn)||s.bidTurn<0||s.bidTurn>3||!Number.isInteger(s.bidCount)||s.bidCount<0||s.bidCount>4)return null;
   if(s.playedThisRound.some(c=>!validCard(c)))return null;
+  const cardKey=c=>c.joker?'J'+c.id:c.s+'|'+c.r;
+  const allCurrentCards=s.players.flatMap(p=>p.hand).concat(s.playedThisRound);
+  if(allCurrentCards.length!==roundsPlan[s.round-1]*4||new Set(allCurrentCards.map(cardKey)).size!==allCurrentCards.length)return null;
+  if(s.trick.length>s.playedThisRound.length)return null;
+  const recentCards=s.playedThisRound.slice(-s.trick.length);
+  if(s.trick.some((x,i)=>cardKey(x.card)!==cardKey(recentCards[i])))return null;
   if(s.roundPoints!==undefined&&!fourNumbers(s.roundPoints)||s.setCorrect!==undefined&&!fourNumbers(s.setCorrect)||s.setHigh!==undefined&&!fourNumbers(s.setHigh))return null;
   if(s.collectingTrick===true&&(!Array.isArray(s.lastTrick)||s.lastTrick.length!==4||!s.lastTrick.every(x=>x&&Number.isInteger(x.player)&&x.player>=0&&x.player<4&&validCard(x.card))||!Number.isInteger(s.lastTrickWinner)||s.lastTrickWinner<0||s.lastTrickWinner>3))return null;
   return s;
