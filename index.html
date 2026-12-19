@@ -108,6 +108,46 @@ select{background:#10291e;color:var(--cream);border:1px solid #d5bd7977;border-r
 .name-settings{margin:12px 0;padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08}.name-settings>strong{display:block;color:#f6d889;margin-bottom:9px}.name-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.name-grid label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#d9cfb5;text-align:left}.name-grid input{width:100%;min-width:0;padding:9px;border:1px solid #ffffff30;border-radius:8px;background:#08170f;color:#fff;font:inherit}.name-settings small{display:block;margin-top:8px;color:#b9b19e;font-size:11px}@media(max-width:520px){.name-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .sound-setting{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:10px 12px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff08}.sound-setting label{display:flex;align-items:center;gap:8px;color:#f6d889;font-weight:bold}.sound-setting input{accent-color:#d5ad59;width:17px;height:17px}.sound-setting small{color:#b9b19e;font-size:11px}
+
+/* Тема 2 — Ночной клуб: тёмно-синее сукно и серебристые акценты */
+:root{--gold:#d8e3f2;--cream:#edf3fb;--green:#09182b;--felt:#102d50;--felt-light:#31577f}
+body{background:radial-gradient(ellipse at 50% 0%,#294d76 0%,#102744 48%,#050d19 100%);background-attachment:fixed;color:var(--cream)}
+.panel{background:linear-gradient(145deg,#10243beF,#081526ef);border-color:#a9c5e455}
+h1,h2,h3,.muted,.notice,.name-settings>strong,.sound-setting label{color:#dce8f7}
+h1{text-shadow:0 3px 18px #9fc5f633}
+button{background:linear-gradient(135deg,#e1eaf5,#9eb3cc);color:#14243a}
+button.secondary{background:#dce8f714;border:1px solid #a9c5e477;color:#e5eef9}
+button:focus-visible,select:focus-visible{outline-color:#dce8f7}
+select{background:#10243b;color:#edf3fb;border-color:#a9c5e477}
+.felt{background:radial-gradient(ellipse at 50% 35%,#315d8a 0%,#193e67 55%,#0b2340 100%);border-color:#879bb2;box-shadow:inset 0 0 0 2px #dce8f744,inset 0 0 42px #020b18aa,0 14px 30px #0007}
+.felt:before{border-color:#dce8f71c}
+.statusbar{color:#e0eafa}
+.statusbar span{border-color:#b9cce044;background:#07182bbd}
+.seat{border-color:#dce8f72a;background:linear-gradient(145deg,#dce8f71b,#dce8f708)}
+.seat.active{border-color:#dce8f7;background:linear-gradient(145deg,#b8d1ef35,#dce8f710);box-shadow:0 0 0 2px #dce8f72b,0 0 22px #9fc5f622}
+.played:has(.playing-card){border-color:#b9cce477;background:#0a1c30c9}
+.message{background:#07182b99;color:#e6effb}
+#bidding{border-color:#b9cce477;background:#07182bc9}
+.scores th,.stats-caption,.archive-table td:last-child{color:#dce8f7}
+.scores tr:nth-child(even){background:#dce8f70b}
+.stats-scroll{border-color:#dce8f729}
+.stats-scroll::-webkit-scrollbar-thumb{background:#a9c5e477}
+.tournament-summary{border-color:#b9cce488;background:radial-gradient(ellipse at 50% 0%,#8ca9cc30,transparent 65%),linear-gradient(145deg,#183656,#09182b);box-shadow:inset 0 0 30px #dce8f710,0 12px 28px #0005}
+.tournament-summary:before,.tournament-summary:after,.tournament-kicker,.final-place{color:#c6d8ed}
+.tournament-summary h2{color:#e6effb;text-shadow:0 3px 18px #9fc5f633}
+.final-standings tr:first-child td{background:#b9cce722;color:#edf3fb}
+.rules-panel{border-color:#a9c5e455;background:linear-gradient(145deg,#102b49,#08182b)}
+.rules-panel h3,.rule-card strong{color:#dce8f7}
+.rule-card{color:#dbe5f1;border-color:#dce8f722;background:#dce8f70b}
+.rules-note{border-left-color:#9eb8d5;background:#9eb8d514;color:#dbe5f1}
+.resume-box{border-color:#a9c5e477;background:#a9c5e414}
+.name-settings,.sound-setting{border-color:#dce8f729;background:#dce8f70b}
+.name-grid label,.name-settings small,.sound-setting small,.seat small{color:#bdcde0}
+.name-grid input{border-color:#b9cce744;background:#08182b;color:#f1f6fc}
+.sound-setting input{accent-color:#b9cce7}
+.playing-card.joker{background:linear-gradient(145deg,#f8faff,#dce8f7);color:#405c83}
+@media(prefers-reduced-motion:reduce){.tournament-summary:before,.tournament-summary:after{animation:none}}
+
 </style>
 </head>
 <body><main class="wrap">
