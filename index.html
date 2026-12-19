@@ -196,10 +196,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 @media(max-width:520px){.card-corner,.card-corner b{font-size:12px}.card-corner i{font-size:11px}.card-center{font-size:30px}.joker-emblem{font-size:25px}.played .playing-card{width:43px;height:62px}.played .card-center{font-size:27px}}
 @media(prefers-reduced-motion:reduce){.playing-card{transition:none}}
 
-/* Переворот карты при выкладывании на стол */
-@keyframes card-flip-in{0%{opacity:.35;transform:perspective(700px) rotateY(88deg) scale(.82) translateY(-9px);filter:brightness(.7)}55%{opacity:1;transform:perspective(700px) rotateY(-12deg) scale(1.06) translateY(0);filter:brightness(1.16)}100%{transform:perspective(700px) rotateY(0) scale(1);filter:brightness(1)}}
-.played .playing-card.flip-in{transform-origin:center;backface-visibility:visible;animation:card-flip-in .48s cubic-bezier(.2,.75,.25,1) both;box-shadow:0 0 0 1px #8bd5ff88,0 0 18px #42a5ff66,0 7px 16px #0008}
-@media(prefers-reduced-motion:reduce){.played .playing-card.flip-in{animation:none}}
+/* Плавный перелёт карты из руки на игровой стол */
+@keyframes card-to-table{0%{opacity:.12;transform:translateY(34px) scale(.72) rotate(8deg);filter:brightness(.78)}58%{opacity:1;transform:translateY(-4px) scale(1.07) rotate(-2deg);filter:brightness(1.16)}82%{transform:translateY(1px) scale(.98) rotate(1deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0);filter:brightness(1)}}
+.played .playing-card.flip-in{transform-origin:center;animation:card-to-table .46s cubic-bezier(.2,.75,.25,1) both;box-shadow:0 0 0 1px #8bd5ff88,0 0 18px #42a5ff66,0 7px 16px #0008}
+@media(prefers-reduced-motion:reduce){.played .playing-card.flip-in{animation:none;box-shadow:0 3px 8px #0005}}
 
 /* Взятка собирается в центр стола и уходит победителю */
 @keyframes trick-gather{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0);filter:brightness(1)}38%{opacity:1;transform:translate(var(--gather-x),var(--gather-y)) scale(1.12) rotate(var(--gather-rot));filter:brightness(1.25) drop-shadow(0 0 10px #8bd5ff)}78%{opacity:.9;transform:translate(var(--gather-x),var(--gather-y)) scale(.72) rotate(var(--gather-rot));filter:brightness(1.35)}100%{opacity:0;transform:translate(var(--gather-x),var(--gather-y)) scale(.18) rotate(var(--gather-rot));filter:brightness(1.5)}}
