@@ -291,6 +291,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #hand{display:flex!important;visibility:visible!important;opacity:1!important;min-height:112px}
 #hand .playing-card{display:flex!important;visibility:visible!important;opacity:1!important}
 @media(max-width:520px){#bidding:not(.hidden){flex-direction:column}#bidding #bidValue{min-width:88px}}
+/* После завершения раздачи не резервируем пустое место под руку */
+#hand:empty{display:none!important;min-height:0!important;padding:0!important;margin:0!important}
+#handHeading.hidden{display:none!important}
 </style>
 </head>
 <body><main class="wrap">
@@ -675,8 +678,8 @@ function render(){
  if(bidding){document.getElementById('bidding').classList.remove('hidden');if(!document.getElementById('bidValue'))showBid()}let handOwner=bidding?bidTurn:(mode==='bots'?0:turn),activeHand=players[handOwner]?.hand||[];
  // Единый рендер карт для заказа и игрового хода: лицевая сторона не должна исчезать при обновлении стола.
  const handCanPlay=!bidding&&!done&&turn===handOwner&&(mode!=='bots'||turn===0),legalNow=legalCards(activeHand);
- document.getElementById('hand').innerHTML=activeHand.map((c,i)=>{const allowed=legalNow.includes(c),disabled=!handCanPlay||!allowed;return cardHTML(c,disabled).replace('<button ','<button style="--deal-index:'+i+'" onclick="playCard('+handOwner+','+i+')" ')}).join('')||(bidding?'Карты игрока не найдены — начните новую раздачу.':'Раздача закончена');
- const handHeading=document.getElementById('handHeading');if(handHeading)handHeading.textContent=bidding?(mode==='pairs'?'Карты игрока '+(bidTurn+1)+' для заказа':'Ваши карты для заказа'):(mode==='pairs'?'Карты игрока '+(turn+1)+' — выберите карту для хода':'Ваши карты (видны только вам)');
+ document.getElementById('hand').innerHTML=done?'':(activeHand.map((c,i)=>{const allowed=legalNow.includes(c),disabled=!handCanPlay||!allowed;return cardHTML(c,disabled).replace('<button ','<button style="--deal-index:'+i+'" onclick="playCard('+handOwner+','+i+')" ')}).join('')||(bidding?'Карты игрока не найдены — начните новую раздачу.':''));
+ const handHeading=document.getElementById('handHeading');if(handHeading){handHeading.textContent=bidding?(mode==='pairs'?'Карты игрока '+(bidTurn+1)+' для заказа':'Ваши карты для заказа'):(mode==='pairs'?'Карты игрока '+(turn+1)+' — выберите карту для хода':'Ваши карты (видны только вам)');handHeading.classList.toggle('hidden',done);}
  syncTurnClock();saveGameState();
 }
 function toggleLastTrick(show){
